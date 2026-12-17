@@ -54,9 +54,9 @@ function bucket() {
         <div class="row" style="gap:10px;flex:1;min-width:200px" onclick="go('place','${p.id}')">
           <div style="width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${fotoTempat(p, 0)}</div>
           <div>
-            <b style="${b.dikunjungi ? 'text-decoration:line-through' : ''}">${p.nama}</b>
-            <div class="mut">${b.kategori} · 📍 ${teksJarak(p)}</div>
-            ${b.catatan ? `<div class="mut" style="font-size:11.5px">“${b.catatan}”</div>` : ''}
+            <b style="${b.dikunjungi ? 'text-decoration:line-through' : ''}">${escHtml(p.nama)}</b>
+            <div class="mut">${escHtml(b.kategori)} · 📍 ${teksJarak(p)}</div>
+            ${b.catatan ? `<div class="mut" style="font-size:11.5px">“${escHtml(b.catatan)}”</div>` : ''}
           </div>
         </div>
         <div class="row" style="gap:6px">
@@ -140,10 +140,10 @@ function squad() {
     <div class="card" style="padding:16px;margin-bottom:14px">
       <div class="row sp wrap" style="gap:8px">
         <div>
-          <b style="font-size:17px">${sesi.judul}</b>
-          <div class="mut">${sesi.kategori} · ${sesi.budgetMaks ? '≤ ' + Rp(sesi.budgetMaks) : 'Bebas Budget'} · 📍 ${sesi.lokasi}</div>
+          <b style="font-size:17px">${escHtml(sesi.judul)}</b>
+          <div class="mut">${escHtml(sesi.kategori)} · ${sesi.budgetMaks ? '≤ ' + Rp(sesi.budgetMaks) : 'Bebas Budget'} · 📍 ${escHtml(sesi.lokasi)}</div>
         </div>
-        <button class="chip" onclick="toast('Link Squad disalin: vybite.app/squad/${sesi.id} 🔗')">🔗 Bagikan</button>
+        <button class="chip" onclick="bagikanLink('${escHtml(sesi.judul)}','Voting makan bareng di Vybite','squad/${escHtml(sesi.id)}')">🔗 Bagikan</button>
       </div>
 
       <div style="margin-top:12px">
@@ -248,7 +248,7 @@ function trail() {
     <div class="card" style="padding:14px;margin-bottom:12px">
       <b>Itinerary Planner (Premium)</b>
       <div class="row wrap" style="margin-top:8px;gap:8px">
-        <input class="in grow" value="${S.foodTrail.nama}" placeholder="Nama Food Trail" oninput="S.foodTrail.nama=this.value;tulisLokal('vybite-trail',S.foodTrail)">
+        <input class="in grow" value="${escHtml(S.foodTrail.nama)}" placeholder="Nama Food Trail" oninput="S.foodTrail.nama=this.value;tulisLokal('vybite-trail',S.foodTrail)">
         <input class="in" type="time" value="${S.foodTrail.jamMulai || '10:00'}" style="width:130px" onchange="S.foodTrail.jamMulai=this.value;tulisLokal('vybite-trail',S.foodTrail);R()">
       </div>
       <div class="row" style="margin-top:8px;gap:8px">
@@ -330,47 +330,135 @@ function optimalkanUrutanTrail() {
 }
 
 /* ---------- 4. REKOMENDASI KONTEKSTUAL PREMIUM (WAKTU, CUACA, AKTIVITAS) ---------- */
+function setKonteksFaktor(kunci, nilai) {
+  S.konteks[kunci] = nilai;
+  simpanKonteksPintar();
+  R();
+}
+
 function kontekstual() {
   const isPremium = punyaAkses('premium');
-  const hasil = rekomendasiKontekstual(S.konteks);
+  const k = S.konteks || {};
+  const profil = analisisProfilSeleraUser();
+  const hasil = rekomendasiKontekstual(k);
 
   return `
   ${headerHalaman('Rekomendasi Pintar Premium ✨', 'home')}
   <div class="judul-vibi">
-    <p class="mut">Rekomendasi kuliner otomatis menyesuaikan waktu, cuaca, lokasi, dan aktivitasmu saat ini.</p>
+    <p class="mut">Asisten makan pribadi yang belajar dari histori rating, pembelian voucher &amp; favoritmu — dipadukan dengan kondisi sekarang.</p>
     ${vibi('expr-cool', 88)}
   </div>
 
-  ${!isPremium ? bannerKunciMembership('premium', 'Rekomendasi Waktu, Cuaca & Aktivitas adalah fitur khusus Premium.') : ''}
+  ${!isPremium ? bannerKunciMembership('premium', 'Rekomendasi Pintar Premium (Profil Histori + 7 Faktor Keputusan Makan) khusus untuk member Premium.') : ''}
 
-  <div class="card" style="padding:14px;margin:12px 0">
-    <b>1. Waktu</b>
-    <div class="chips wr" style="margin:6px 0 10px">
-      ${KONTEKS_REKOMENDASI.waktu.map(w => `<button class="chip ${S.konteks.waktu === w[0] ? 'on' : ''}" onclick="S.konteks.waktu='${w[0]}';R()">${w[1]}</button>`).join('')}
+  <!-- KARTU PROFIL SELERA OTOMATIS DARI HISTORI -->
+  <div class="card" style="padding:16px;margin:12px 0;background:var(--surface-soft)">
+    <div class="row sp wrap" style="gap:10px;margin-bottom:8px">
+      <div>
+        <div class="row wrap" style="gap:6px">
+          <span class="tag p">🧠 Profil Selera Vybite</span>
+          <span class="tag y">${escHtml(profil.labelPersona)}</span>
+        </div>
+        <div class="mut" style="margin-top:6px">${escHtml(profil.ringkasan)}</div>
+      </div>
+      <div class="row wrap" style="gap:6px">
+        <button class="chip ${k.pakaiHistori !== false ? 'on' : ''}" onclick="setKonteksFaktor('pakaiHistori', ${k.pakaiHistori === false ? 'true' : 'false'})">
+          ${k.pakaiHistori !== false ? '✓ Gunakan Histori' : 'Histori Nonaktif'}
+        </button>
+        <button class="chip" onclick="toast('Profil selera diperbarui dari histori terbaru 🔄');R()">🔄 Refresh</button>
+      </div>
     </div>
-    <b>2. Cuaca Saat Ini</b>
-    <div class="chips wr" style="margin:6px 0 10px">
-      ${KONTEKS_REKOMENDASI.cuaca.map(c => `<button class="chip ${S.konteks.cuaca === c[0] ? 'on' : ''}" onclick="S.konteks.cuaca='${c[0]}';R()">${c[1]}</button>`).join('')}
-    </div>
-    <b>3. Aktivitas</b>
+
     <div class="chips wr" style="margin-top:6px">
-      ${KONTEKS_REKOMENDASI.aktivitas.map(a => `<button class="chip ${S.konteks.aktivitas === a[0] ? 'on' : ''}" onclick="S.konteks.aktivitas='${a[0]}';R()">${a[1]}</button>`).join('')}
+      <span class="tag">⭐ ${profil.sumberHistori.rating} Ulasan</span>
+      <span class="tag">🎟️ ${profil.sumberHistori.voucher} Voucher</span>
+      <span class="tag">❤️ ${profil.sumberHistori.saved} Saved</span>
+      <span class="tag">📝 ${profil.sumberHistori.bucket} Bucket List</span>
+      <span class="tag">💸 Rata-rata ${Rp(profil.avgHarga)}</span>
+      ${profil.topArea[0] ? `<span class="tag">📍 Favorit ${escHtml(profil.topArea[0])}</span>` : ''}
     </div>
   </div>
 
-  <h2>Rekomendasi Terbaik Untukmu</h2>
+  <!-- PRESET CEPAT & 7 FAKTOR KEPUTUSAN MAKAN -->
+  <div class="card" style="padding:16px;margin:12px 0">
+    <div class="row sp wrap" style="gap:8px;margin-bottom:8px">
+      <b>⚡ Preset Situasi Kilat</b>
+      <span class="mut" style="font-size:12px">Atau atur manual faktor di bawah</span>
+    </div>
+    <div class="chips wr" style="margin-bottom:14px">
+      ${(typeof PRESET_KONTEKS !== 'undefined' ? PRESET_KONTEKS : []).map(pr => `
+        <button class="chip" onclick="terapkanPresetKonteks('${pr.id}')">${pr.label}</button>`).join('')}
+    </div>
+
+    <b>1. Waktu &amp; Momen Makan</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.waktu.map(w => `<button class="chip ${k.waktu === w[0] ? 'on' : ''}" onclick="setKonteksFaktor('waktu','${w[0]}')">${w[1]}</button>`).join('')}
+    </div>
+
+    <b>2. Cuaca &amp; Suasana Tempat</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.cuaca.map(c => `<button class="chip ${k.cuaca === c[0] ? 'on' : ''}" onclick="setKonteksFaktor('cuaca','${c[0]}')">${c[1]}</button>`).join('')}
+    </div>
+
+    <b>3. Lagi Bareng Siapa / Agenda</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.aktivitas.map(a => `<button class="chip ${k.aktivitas === a[0] ? 'on' : ''}" onclick="setKonteksFaktor('aktivitas','${a[0]}')">${a[1]}</button>`).join('')}
+    </div>
+
+    <b>4. Seberapa Lapar &amp; Pengen Jenis Apa</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.lapar.map(l => `<button class="chip ${k.lapar === l[0] ? 'on' : ''}" onclick="setKonteksFaktor('lapar','${l[0]}')">${l[1]}</button>`).join('')}
+    </div>
+
+    <b>5. Arah Rasa yang Dicari</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.rasa.map(r => `<button class="chip ${k.rasa === r[0] ? 'on' : ''}" onclick="setKonteksFaktor('rasa','${r[0]}')">${r[1]}</button>`).join('')}
+    </div>
+
+    <b>6. Budget Per Orang</b>
+    <div class="chips wr" style="margin:6px 0 12px">
+      ${KONTEKS_REKOMENDASI.budget.map(b => `<button class="chip ${Number(k.budget) === Number(b[0]) ? 'on' : ''}" onclick="setKonteksFaktor('budget',${b[0]})">${b[1]}</button>`).join('')}
+    </div>
+
+    <b>7. Prioritas Tambahan</b>
+    <div class="chips wr" style="margin-top:6px">
+      ${KONTEKS_REKOMENDASI.fasilitas.map(f => `<button class="chip ${k.fasilitas === f[0] ? 'on' : ''}" onclick="setKonteksFaktor('fasilitas','${f[0]}')">${f[1]}</button>`).join('')}
+    </div>
+  </div>
+
+  <h2>
+    <span>Rekomendasi Terbaik Untukmu (${hasil.length})</span>
+    ${k.pakaiHistori !== false ? '<span class="tag y">Disinkronkan dengan Histori ✓</span>' : ''}
+  </h2>
   ${isPremium ? `
     <div class="g2">
       ${hasil.map(h => `
-        <div>
+        <div class="card" style="padding:12px">
           ${kartuTempat(h.p)}
-          <div class="chips wr" style="margin-top:4px">${h.alasan.slice(0, 2).map(a => `<span class="tag y">${a}</span>`).join('')}</div>
+          <div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--surface-soft)">
+            <div class="row sp wrap" style="gap:6px">
+              <span class="tag y">🎯 ${h.kecocokan}% Cocok</span>
+              ${h.menuTerpilih ? `<span style="font-size:12px">Saran menu: <b>${escHtml(h.menuTerpilih.nama)}</b> (${teksHarga(h.menuTerpilih)})</span>` : ''}
+            </div>
+            <div class="chips wr" style="margin-top:6px">
+              ${h.alasanHistori.map(a => `<span class="tag p">🧠 ${escHtml(a)}</span>`).join('')}
+              ${h.alasanKonteks.map(a => `<span class="tag b">${escHtml(a)}</span>`).join('')}
+            </div>
+            ${h.voucherPromo ? `
+              <div class="row sp wrap" style="gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
+                <span style="font-size:12px">🎟️ <b>${escHtml(h.voucherPromo.judul)}</b> (${h.voucherPromo.hargaVoucher ? Rp(h.voucherPromo.hargaVoucher) : 'GRATIS'})</span>
+                <button class="chip on" onclick="go('voucherDetail','${h.voucherPromo.id}')">Lihat Voucher →</button>
+              </div>` : ''}
+          </div>
         </div>`).join('')}
     </div>` : `
     <div class="card" style="padding:20px;text-align:center">
       <b>🔒 Fitur Khusus Member Premium</b>
-      <div class="mut" style="margin:6px 0 12px">Upgrade ke Premium untuk membuka rekomendasi kontekstual & akses Hidden Gems eksklusif.</div>
-      <button class="btn p" onclick="go('membership')">Upgrade ke Premium 👑</button>
+      <div class="mut" style="margin:6px 0 12px">Aktifkan Demo Gratis di atas atau Upgrade ke Premium untuk membuka rekomendasi berbasis profil histori &amp; 7 faktor lengkap.</div>
+      <div class="row c wrap" style="gap:8px">
+        <button class="btn s" onclick="ujiCobaPaketDemo('premium')">🧪 Uji Coba Demo Gratis</button>
+        <button class="btn p" onclick="go('membership')">Upgrade ke Premium 👑</button>
+      </div>
     </div>`}`;
 }
 
@@ -383,7 +471,10 @@ function bannerKunciMembership(tierButuh, pesan) {
         <b>🔒 Butuh Paket ${namaTier(tierButuh)}</b>
         <div class="mut-dark">${pesan}</div>
       </div>
-      <button class="btn ${tierButuh === 'premium' ? 'p' : ''}" style="padding:9px 16px;font-size:12.5px" onclick="go('membership')">Upgrade Sekarang</button>
+      <div class="row wrap" style="gap:6px">
+        <button class="btn s" style="padding:9px 14px;font-size:12.5px;background:rgba(255,255,255,.92);color:#1F1D18" onclick="ujiCobaPaketDemo('${tierButuh}')">🧪 Uji Coba Demo Gratis</button>
+        <button class="btn ${tierButuh === 'premium' ? 'p' : ''}" style="padding:9px 16px;font-size:12.5px" onclick="go('membership')">Upgrade Sekarang</button>
+      </div>
     </div>
   </div>`;
 }

@@ -65,8 +65,8 @@ function onboarding() {
           </div>`).join('')}
       </div>
 
-      <input class="in" placeholder="Nama panggilanmu" value="${S.nama}" oninput="S.nama=this.value" style="margin-top:14px">
-      ${S.kat ? `<input class="in" placeholder="${PLACEHOLDER_DETAIL[S.kat]}" value="${S.detail}" oninput="S.detail=this.value" style="margin-top:10px">` : ''}
+      <input class="in" placeholder="Nama panggilanmu" value="${escHtml(S.nama)}" oninput="S.nama=this.value" style="margin-top:14px">
+      ${S.kat ? `<input class="in" placeholder="${PLACEHOLDER_DETAIL[S.kat]}" value="${escHtml(S.detail)}" oninput="S.detail=this.value" style="margin-top:10px">` : ''}
 
       <h2 style="margin:18px 0 8px;font-size:15px">Lokasi utamamu</h2>
       <div class="chips wr">
@@ -74,16 +74,29 @@ function onboarding() {
       </div>
 
       <button class="btn w" style="margin-top:20px;opacity:${S.kat ? 1 : .55}" onclick="mulaiVybing()">Start Vybing 🍴</button>
-      <button class="btn s w" style="margin-top:10px" onclick="masukSebagaiMerchantDariOnboarding()">🏪 Masuk sebagai Merchant</button>
+      <button class="btn s w" style="margin-top:10px" onclick="masukSebagaiTamuDariOnboarding()">👤 Lanjut Tanpa Profil (Mode Tamu)</button>
+      <button class="btn s w" style="margin-top:8px" onclick="masukSebagaiMerchantDariOnboarding()">🏪 Masuk sebagai Merchant</button>
     </div>
   </div>`;
 }
 
 function pilihAkun(kode) { S.kat = kode; R(); }
 
+function masukSebagaiTamuDariOnboarding() {
+  S.kat = S.kat || 'mhs';
+  S.nama = 'Tamu Vybite';
+  S.langkah = 3;
+  S.mode = 'user';
+  S.view = 'home';
+  S.tab = 'home';
+  simpanProfilUser();
+  R();
+  scrollTo(0, 0);
+}
+
 function mulaiVybing() {
   if (!S.kat) return toast('Pilih kategori akunmu dulu ya 👆');
-  S.nama = S.nama.trim() || 'Alya';
+  S.nama = S.nama.trim() || 'Tamu Vybite';
   S.langkah = 3;
   S.mode = 'user';
   S.view = 'home';

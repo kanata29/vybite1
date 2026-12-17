@@ -23,23 +23,10 @@ const KATEGORI_HOME = [
   { label: 'Street Food', jenis: 'Street Food', foto: 'katsu/nasi-goreng-katsu.jpg' },
   { label: 'Cafe',        jenis: 'Cafe',        foto: 'minuman/es-kopi-susu-aren.jpg' },
   { label: 'Restoran',    jenis: 'Restoran',    foto: 'hokben/yakiniku-bento.jpg' },
-  { label: 'Dessert',     jenis: 'Dessert',     emoji: '🍧' },
+  { label: 'Dessert',     jenis: 'Dessert',     foto: 'ekspansi/gelato-waffle.jpg' },
 ];
 
-/* ---------- 4. DEALS / VOUCHER ---------- */
-// untuk: 'all' (semua) | 'mhs' | 'plj' | 'pkj'   ← siapa yang boleh klaim
-// special: true → masuk tab "Merchant Specials"
-const DEALS = [
-  { judul: 'Es Kopi Susu Rp10.000',    merchant: 'The People’s Cafe',   badge: 'Diskon',  untuk: 'mhs', berlaku: '31 Des 2026', syarat: 'Tunjukkan kartu mahasiswa. 1 voucher per hari.' },
-  { judul: 'Buy 1 Get 1 Katsu',        merchant: 'Warung Katsu J2pan',  badge: 'B1G1',    untuk: 'all', berlaku: '15 Des 2026', syarat: 'Berlaku Senin–Kamis, dine-in.' },
-  { judul: 'Paket Pelajar Rp15.000',   merchant: 'Burjo Evan',          badge: 'Pelajar', untuk: 'plj', berlaku: '20 Des 2026', syarat: 'Wajib seragam / kartu pelajar.' },
-  { judul: 'Diskon 20% Bento',         merchant: 'Bento Corner',        badge: '20%',     untuk: 'all', berlaku: '30 Nov 2026', syarat: 'Min. belanja Rp40.000.', special: true },
-  { judul: 'Merchant Special Kopken',  merchant: 'Kopken Anjasmoro',    badge: 'Special', untuk: 'pkj', berlaku: '10 Jan 2027', syarat: 'Untuk pekerja, jam 07.00–10.00.', special: true },
-  { judul: 'Free Es Jeruk',            merchant: 'Waroeng Steak',       badge: 'Gratis',  untuk: 'all', berlaku: '31 Des 2026', syarat: 'Setiap pembelian steak.' },
-  { judul: 'Student Combo Sei Ayam',   merchant: 'Sei Ayam Majapahit',  badge: 'Rp25.000', untuk: 'mhs', berlaku: '31 Jan 2027', syarat: 'Khusus mahasiswa terverifikasi.' },
-];
-
-/* ---------- 5. FITUR COMING SOON ---------- */
+/* ---------- 4. FITUR COMING SOON ---------- */
 // emoji, judul, deskripsi, contoh tampilan, fitur nanti
 const KOMUNITAS = {
   mutual:  ['👯', 'Mutualan',             'Follow temanmu, intip aktivitas jajan & review mereka.', 'Rani baru review Burjo Evan ⭐4.5', 'Follow/Unfollow, rekomendasi akun, feed mutual'],

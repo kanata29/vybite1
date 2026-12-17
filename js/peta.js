@@ -1,18 +1,19 @@
 /* =========================================================
    VYBITE - peta.js
-   Komponen Peta Interaktif Vybite:
-   1. Google Maps JS API (jika GOOGLE_MAPS_API_KEY tersedia dari /api/config)
-   2. Fallback Peta Demo Kuliner Semarang (zoom, pilih pin, jarak Haversine,
-      penanda lokasi pengguna, dan garis rute Food Trail)
-   3. Browser Geolocation API dengan persetujuan eksplisit pengguna
+   Komponen Peta Interaktif Vybite (Zero-Cost First):
+   1. Leaflet.js + OpenStreetMap (100% gratis, tanpa API key/billing)
+   2. Google Maps JS API (opsional, hanya jika GOOGLE_MAPS_API_KEY aktif)
+   3. Fallback Peta Demo Kuliner Semarang SVG (otomatis jika offline/tileerror)
+   4. Browser Geolocation API dengan persetujuan eksplisit pengguna
    ========================================================= */
 
 let statusLoaderMaps = 'idle'; // idle | loading | ready | unavailable
 let petaGoogleAktif = null;
+const _leafletInstances = {};
 
 // Ambil konfigurasi aman dari server Express (tanpa hardcode API key di frontend)
 async function muatKonfigPeta() {
-  if (typeof location !== 'undefined' && (location.protocol === 'file:' || location.hostname.endsWith('.github.io'))) {
+  if (typeof location !== 'undefined' && (location.protocol === 'file:' || location.hostname.endsWith('.github.io') || location.hostname === 'vybite.click' || location.hostname.endsWith('.vybite.click'))) {
     S.mapsApiKey = '';
     return;
   }
@@ -21,6 +22,7 @@ async function muatKonfigPeta() {
     if (res.ok) {
       const cfg = await res.json();
       S.mapsApiKey = cfg.googleMapsApiKey || '';
+      if (S.mapsApiKey && S.mapsEngine === 'leaflet') S.mapsEngine = 'google';
     }
   } catch (e) {
     S.mapsApiKey = '';
@@ -59,11 +61,14 @@ function mintaIzinLokasi() {
 }
 
 const AREA_MANUAL_SEMARANG = [
-  ['pusat', 'Pusat Semarang / Sadewa', -6.9825, 110.4095],
-  ['simpang5', 'Simpang Lima & Gajah Mada', -6.9896, 110.4229],
-  ['candisari', 'Candisari & Sultan Agung', -7.0153, 110.4181],
+  ['pusat', 'Pusat Semarang / Tugu Muda', -6.9825, 110.4095],
+  ['kotalama', 'Kota Lama & Pecinan', -6.9685, 110.4275],
+  ['simpang5', 'Simpang Lima & Pleburan', -6.9896, 110.4229],
+  ['candisari', 'Candisari & Gajahmungkur', -7.0153, 110.4181],
   ['majapahit', 'Majapahit & Pedurungan', -7.0030, 110.4500],
-  ['tembalang', 'Tembalang (Area Kampus)', -7.0535, 110.4350],
+  ['tembalang', 'Tembalang & Undip', -7.0535, 110.4350],
+  ['banyumanik', 'Banyumanik', -7.0672, 110.4125],
+  ['ngaliyan', 'Ngaliyan & Semarang Barat', -6.9998, 110.3485],
   ['ungaran', 'Ungaran & Semarang Selatan', -7.1185, 110.4052],
 ];
 
@@ -79,7 +84,7 @@ function pilihAreaManual(kode) {
   R();
 }
 
-// State zoom untuk Peta Demo Semarang
+// State zoom untuk Peta Demo Semarang SVG
 const PETA_DEMO = {
   zoom: 1,
   fokusLat: -6.995,
@@ -98,11 +103,15 @@ function resetPetaDemo() {
   R();
 }
 
-// Proyeksi koordinat Semarang ke posisi % pada kanvas peta demo
+function gantiModePeta(mode) {
+  S.mapsEngine = mode;
+  R();
+}
+
+// Proyeksi koordinat Semarang ke posisi % pada kanvas peta demo SVG
 function proyeksiSemarang(lat, lng) {
-  // Rentang Semarang: lat [-7.125 .. -6.970], lng [110.385 .. 110.460]
-  const minLat = -7.080, maxLat = -6.972;
-  const minLng = 110.388, maxLng = 110.458;
+  const minLat = -7.080, maxLat = -6.955;
+  const minLng = 110.345, maxLng = 110.458;
   const normX = (lng - minLng) / (maxLng - minLng);
   const normY = (maxLat - lat) / (maxLat - minLat);
   const cx = 50 + (normX * 82 + 9 - 50) * PETA_DEMO.zoom;
@@ -130,13 +139,15 @@ function renderPetaDemoIsi(daftar, modeRute = false) {
       ${modeRute && titikRute.length > 1 ? `<polyline points="${polylinePoints}" stroke="#e0527f" stroke-width="1.6" stroke-dasharray="2.5 1.8" fill="none"/>` : ''}
     </svg>
 
-    <div class="map-district" style="left:28%;top:18%">Tugu Muda / Sadewa</div>
-    <div class="map-district" style="left:58%;top:22%">Simpang Lima</div>
-    <div class="map-district" style="left:82%;top:36%">Majapahit</div>
-    <div class="map-district" style="left:52%;top:52%">Candisari</div>
-    <div class="map-district" style="left:66%;top:76%">Tembalang</div>
+    <div class="map-district" style="left:65%;top:14%">Kota Lama</div>
+    <div class="map-district" style="left:45%;top:22%">Tugu Muda / Sadewa</div>
+    <div class="map-district" style="left:68%;top:28%">Simpang Lima</div>
+    <div class="map-district" style="left:86%;top:39%">Majapahit</div>
+    <div class="map-district" style="left:16%;top:40%">Ngaliyan</div>
+    <div class="map-district" style="left:58%;top:53%">Candisari</div>
+    <div class="map-district" style="left:70%;top:77%">Tembalang</div>
 
-    <div class="map-user-pin" style="left:${userPos.x}%;top:${userPos.y}%" title="${S.geo.label}">
+    <div class="map-user-pin" style="left:${userPos.x}%;top:${userPos.y}%" title="${escHtml(S.geo.label)}">
       <span class="pulse"></span>
       <span class="dot"></span>
       <span class="lbl">${S.geo.status === 'granted' ? 'Posisi Kamu' : 'Titik Referensi'}</span>
@@ -147,9 +158,9 @@ function renderPetaDemoIsi(daftar, modeRute = false) {
       const aktif = S.selectedPinId === p.id;
       return `
       <button type="button" class="pin ${aktif ? 'aktif' : ''}" style="left:${pos.x}%;top:${pos.y}%"
-              onclick="pilihPinPeta('${p.id}')">
+              onclick="pilihPinPeta('${escHtml(p.id)}')">
         ${modeRute ? `<span class="pin-num">${idx + 1}</span>` : IKON_JENIS[p.jenis] || '📍'}
-        <span>${p.nama.split(' ').slice(0, 2).join(' ')}</span>
+        <span>${escHtml(p.nama.split(' ').slice(0, 2).join(' '))}</span>
         <b>⭐${hitungSkor(p).rating}</b>
       </button>`;
     }).join('')}
@@ -161,7 +172,7 @@ function renderPetaDemoIsi(daftar, modeRute = false) {
     </div>
 
     <div class="map-badge-mode glass">
-      ${S.mapsApiKey ? 'Google Maps Siap' : 'Peta Demo Semarang (Fallback)'} · Zoom ${PETA_DEMO.zoom}x
+      Peta Demo Semarang (Mode Offline) · Zoom ${PETA_DEMO.zoom}x
     </div>
   </div>
   ${terpilih ? kartuPopupPin(terpilih) : ''}`;
@@ -176,13 +187,13 @@ function kartuPopupPin(p) {
       <div class="map-popup-img">${fotoTempat(p, 0)}</div>
       <div class="grow">
         <div class="row sp">
-          <b style="font-size:15px">${p.nama}</b>
+          <b style="font-size:15px">${escHtml(p.nama)}</b>
           <span class="tag ${buka ? 'y' : ''}">${buka ? 'Buka' : 'Tutup'}</span>
         </div>
-        <div class="mut">${p.jenis} · ⭐ ${sk.rating} · 📍 ${teksJarak(p)}</div>
-        <div class="mut" style="font-size:11.5px;margin-top:2px">${p.alamat}</div>
-        <div class="row" style="margin-top:8px;gap:6px">
-          <button class="btn" style="padding:7px 14px;font-size:12px" onclick="go('place','${p.id}')">Lihat Detail</button>
+        <div class="mut">${escHtml(p.jenis)} · ⭐ ${sk.rating} · 📍 ${teksJarak(p)}</div>
+        <div class="mut" style="font-size:11.5px;margin-top:2px">${escHtml(p.alamat)}</div>
+        <div class="row wrap" style="margin-top:8px;gap:6px">
+          <button class="btn" style="padding:7px 14px;font-size:12px" onclick="go('place','${escHtml(p.id)}')">Lihat Detail</button>
           <a class="btn b" style="padding:7px 14px;font-size:12px" href="${urlRute(p)}" target="_blank" rel="noopener">🧭 Rute</a>
           <button class="btn s" style="padding:7px 10px;font-size:12px" onclick="S.selectedPinId=null;R()">✕</button>
         </div>
@@ -194,25 +205,123 @@ function kartuPopupPin(p) {
 function pilihPinPeta(id) {
   S.selectedPinId = S.selectedPinId === id ? null : id;
   const el = $('#vybite-map-canvas');
-  if (el && !S.mapsApiKey) {
+  if (el && S.mapsEngine === 'demo') {
     el.innerHTML = renderPetaDemoIsi(window._daftarPetaTerakhir || semuaTempat(), window._rutePetaTerakhir || false);
   } else {
     R();
   }
 }
 
-// Render kontainer peta (Google Maps jika key tersedia, atau Peta Demo Semarang)
+// Render kontainer peta (Leaflet OpenStreetMap default -> Google Maps opsional -> Peta Demo SVG fallback)
 function renderKomponenPeta(daftar, opsi = {}) {
   window._daftarPetaTerakhir = daftar;
   window._rutePetaTerakhir = !!opsi.modeRute;
   const idKontainer = opsi.id || 'vybite-map-canvas';
+  const leafletReady = typeof window !== 'undefined' && typeof window.L !== 'undefined';
 
-  if (S.mapsApiKey && statusLoaderMaps !== 'unavailable') {
+  const switcher = leafletReady ? `
+    <div class="row sp wrap" style="gap:8px;margin-bottom:8px">
+      <div class="segmented">
+        <button class="${S.mapsEngine !== 'demo' ? 'on' : ''}" onclick="gantiModePeta('leaflet')">🗺️ OpenStreetMap (Gratis)</button>
+        <button class="${S.mapsEngine === 'demo' ? 'on' : ''}" onclick="gantiModePeta('demo')">📍 Peta Demo Semarang</button>
+      </div>
+      <span class="mut" style="font-size:11.5px">${daftar.length} titik lokasi di Semarang</span>
+    </div>` : '';
+
+  if (S.mapsEngine === 'google' && S.mapsApiKey && statusLoaderMaps !== 'unavailable') {
     setTimeout(() => inisialisasiGoogleMaps(idKontainer, daftar, opsi), 30);
-    return `<div id="${idKontainer}" class="map-wrap"><div class="map" style="display:flex;align-items:center;justify-content:center"><b>Memuat Google Maps…</b></div></div>`;
+    return `${switcher}<div id="${idKontainer}" class="map-wrap"><div class="map" style="display:flex;align-items:center;justify-content:center"><b>Memuat Google Maps…</b></div></div>`;
   }
 
-  return `<div id="${idKontainer}" class="map-wrap">${renderPetaDemoIsi(daftar, !!opsi.modeRute)}</div>`;
+  if (S.mapsEngine !== 'demo' && leafletReady) {
+    setTimeout(() => inisialisasiLeafletMap(idKontainer, daftar, opsi), 30);
+    const terpilih = S.selectedPinId ? daftar.find(p => p.id === S.selectedPinId) : null;
+    return `${switcher}<div id="${idKontainer}" class="map-wrap">
+      <div id="${idKontainer}-leaflet" class="map leaflet-vybite-box"></div>
+      <div id="${idKontainer}-popup-slot">${terpilih ? kartuPopupPin(terpilih) : ''}</div>
+    </div>`;
+  }
+
+  return `${switcher}<div id="${idKontainer}" class="map-wrap">${renderPetaDemoIsi(daftar, !!opsi.modeRute)}</div>`;
+}
+
+function inisialisasiLeafletMap(idKontainer, daftar, opsi) {
+  const box = document.getElementById(`${idKontainer}-leaflet`);
+  const wrap = document.getElementById(idKontainer);
+  const popupSlot = document.getElementById(`${idKontainer}-popup-slot`);
+  if (!box || typeof window.L === 'undefined') return;
+
+  try {
+    if (_leafletInstances[idKontainer]) {
+      try { _leafletInstances[idKontainer].remove(); } catch (e) {}
+      delete _leafletInstances[idKontainer];
+    }
+
+    const titikValid = daftar.filter(p => p.koordinat && p.koordinat.lat && p.koordinat.lng);
+    const defaultCenter = titikValid.length === 1
+      ? [titikValid[0].koordinat.lat, titikValid[0].koordinat.lng]
+      : [S.geo.lat || -6.9904, S.geo.lng || 110.4229];
+    const defaultZoom = titikValid.length === 1 ? 15 : 13;
+
+    const map = L.map(box, { zoomControl: true, attributionControl: true }).setView(defaultCenter, defaultZoom);
+    _leafletInstances[idKontainer] = map;
+
+    let tileErrors = 0;
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap',
+    });
+    tiles.on('tileerror', () => {
+      tileErrors += 1;
+      if (tileErrors >= 6 && wrap && S.mapsEngine !== 'demo') {
+        try { map.remove(); } catch (e) {}
+        delete _leafletInstances[idKontainer];
+        wrap.innerHTML = renderPetaDemoIsi(daftar, !!opsi.modeRute);
+      }
+    });
+    tiles.addTo(map);
+
+    // Penanda lokasi pengguna saat ini
+    const userIcon = L.divIcon({
+      className: 'vybite-leaflet-user-wrap',
+      html: `<div class="vybite-leaflet-user"><span class="dot"></span><span>${S.geo.status === 'granted' ? 'Lokasi Kamu' : 'Titik Pusat'}</span></div>`,
+      iconSize: [96, 28],
+      iconAnchor: [48, 14],
+    });
+    L.marker([S.geo.lat, S.geo.lng], { icon: userIcon, zIndexOffset: 500 }).addTo(map);
+
+    const coords = [];
+    titikValid.forEach((p, idx) => {
+      const sk = hitungSkor(p);
+      const aktif = S.selectedPinId === p.id;
+      const label = opsi.modeRute
+        ? `<b>${idx + 1}.</b> ${escHtml(p.nama.split(' ').slice(0, 2).join(' '))}`
+        : `${IKON_JENIS[p.jenis] || '📍'} ${escHtml(p.nama.split(' ').slice(0, 2).join(' '))} <b>⭐${sk.rating}</b>`;
+      const pinIcon = L.divIcon({
+        className: 'vybite-leaflet-pin-wrap',
+        html: `<div class="vybite-leaflet-pin ${aktif ? 'aktif' : ''}">${label}</div>`,
+        iconSize: null,
+      });
+      const marker = L.marker([p.koordinat.lat, p.koordinat.lng], { icon: pinIcon }).addTo(map);
+      marker.on('click', () => {
+        S.selectedPinId = p.id;
+        if (popupSlot) popupSlot.innerHTML = kartuPopupPin(p);
+        map.panTo([p.koordinat.lat, p.koordinat.lng]);
+      });
+      coords.push([p.koordinat.lat, p.koordinat.lng]);
+    });
+
+    if (opsi.modeRute && coords.length > 1) {
+      L.polyline(coords, { color: '#e0527f', weight: 4, dashArray: '6, 6', opacity: 0.9 }).addTo(map);
+    }
+    if (coords.length > 1) {
+      const bounds = L.latLngBounds(coords.concat([[S.geo.lat, S.geo.lng]]));
+      map.fitBounds(bounds, { padding: [34, 34], maxZoom: 15 });
+    }
+    setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 120);
+  } catch (e) {
+    if (wrap) wrap.innerHTML = renderPetaDemoIsi(daftar, !!opsi.modeRute);
+  }
 }
 
 function inisialisasiGoogleMaps(idKontainer, daftar, opsi) {
@@ -231,6 +340,7 @@ function inisialisasiGoogleMaps(idKontainer, daftar, opsi) {
     };
     script.onerror = () => {
       statusLoaderMaps = 'unavailable';
+      S.mapsEngine = 'leaflet';
       el.innerHTML = renderPetaDemoIsi(daftar, !!opsi.modeRute);
     };
     document.head.appendChild(script);
@@ -241,8 +351,11 @@ function inisialisasiGoogleMaps(idKontainer, daftar, opsi) {
     const center = { lat: S.geo.lat, lng: S.geo.lng };
     const mapBox = document.createElement('div');
     mapBox.className = 'map';
+    const popupSlot = document.createElement('div');
+    popupSlot.id = `${idKontainer}-popup-slot`;
     el.innerHTML = '';
     el.appendChild(mapBox);
+    el.appendChild(popupSlot);
 
     const map = new google.maps.Map(mapBox, {
       center,
@@ -264,7 +377,7 @@ function inisialisasiGoogleMaps(idKontainer, daftar, opsi) {
         const marker = new MarkerCls({ map, position: p.koordinat, content: pinEl, title: p.nama });
         marker.addListener('click', () => {
           S.selectedPinId = p.id;
-          el.insertAdjacentHTML('beforeend', kartuPopupPin(p));
+          popupSlot.innerHTML = kartuPopupPin(p);
         });
       }
     });

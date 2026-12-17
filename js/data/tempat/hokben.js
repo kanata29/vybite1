@@ -22,7 +22,7 @@ TEMPAT.push(buatTempat({
   skor: [88, 80, 85, 86, 82, 84],          // rasa, harga, porsi, pelayanan, suasana, overall
 
   // --- foto ---
-  foto: ['depan.jpg', 'bento-set.jpg', 'yakiniku-bento.jpg', 'karage-bento.jpg'],
+  foto: ['depan.jpg'],
   fotoPengguna: [],   // foto dari pengunjung
 
   // --- menu (harga: null → tampil "Cek harga"; estimasi: true → tampil "±Rp") ---

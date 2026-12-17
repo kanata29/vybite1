@@ -181,7 +181,10 @@ function renderInfoRequestReservasi() {
           Upgrade ke Vybite Premium (Rp100.000/bulan) untuk langsung memilih restoran, mengirim formulir request reservasi &amp; kejutan, serta memantau status konfirmasi secara real-time.
         </div>
       </div>
-      <button class="btn p" onclick="go('membership')">Upgrade ke Premium 👑</button>
+      <div class="row wrap" style="gap:8px">
+        <button class="btn s" style="background:rgba(255,255,255,.92);color:#1F1D18" onclick="ujiCobaPaketDemo('premium')">🧪 Uji Coba Demo Premium</button>
+        <button class="btn p" onclick="go('membership')">Upgrade ke Premium 👑</button>
+      </div>
     </div>
   </div>`;
 }
@@ -793,8 +796,6 @@ function kirimRequestReservasi() {
   const ringkasanKhusus = susunRingkasanKhusus(jenis, f);
   const gabungDetail = [ringkasanKhusus, (f.detailKhusus || '').trim()].filter(Boolean).join(' · ');
 
-  const now = new Date();
-  const jamKirim = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   const kodeRequest = 'REQ-' + Math.floor(105 + Math.random() * 890);
 
   if (!Array.isArray(S.merchantReservations)) S.merchantReservations = [];
@@ -812,7 +813,7 @@ function kirimRequestReservasi() {
     detailKhusus: gabungDetail || jenis,
     catatan: (f.catatan || '').trim(),
     status: 'menunggu',
-    dibuatPada: `04 Des 2026, ${jamKirim}`,
+    dibuatPada: `${tanggalIdSekarang()}, ${waktuSekarang()}`,
     milikUser: true,
   });
   tulisLokal('vybite-m-reservasi', S.merchantReservations);

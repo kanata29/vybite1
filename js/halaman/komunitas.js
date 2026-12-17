@@ -21,11 +21,12 @@ function community() {
 }
 
 function soon() {
-  const c = KOMUNITAS[S.arg];
+  const key = (S.arg && KOMUNITAS[S.arg]) ? S.arg : 'mutual';
+  const c = KOMUNITAS[key];
   return `
   ${headerHalaman(c[1], S.tab)}
   <div class="hero" style="text-align:center">
-    ${vibi(VIBI_SOON[S.arg], 150, 'tengah')}
+    ${vibi(VIBI_SOON[key] || 'pose-wink', 150, 'tengah')}
     <span class="tag p">Coming Soon</span>
     <p style="margin-top:8px;font-weight:600">${c[2]}</p>
   </div>

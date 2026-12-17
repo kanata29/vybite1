@@ -23,7 +23,7 @@ TEMPAT.push(buatTempat({
   skor: [88, 90, 80, 82, 78, 85],          // rasa, harga, porsi, pelayanan, suasana, overall
 
   // --- foto ---
-  foto: ['depan.jpg', 'interior.jpg', 'dapur-bebek.jpg'],
+  foto: ['depan.jpg', 'interior.jpg', 'pengunjung-1-interior.jpg', 'pengunjung-4-interior.jpg'],
   fotoPengguna: ['pengunjung-1-interior.jpg', 'pengunjung-2-makanan.jpg', 'pengunjung-3-chowmart.jpg', 'pengunjung-4-interior.jpg'],   // foto dari pengunjung
 
   // --- menu (harga: null → tampil "Cek harga"; estimasi: true → tampil "±Rp") ---

@@ -18,14 +18,6 @@ const FASILITAS_MERCHANT_OPSI = [
 const EMOJI_MENU_OPSI = ['🍽️', '🍜', '🍛', '🥩', '🍱', '🌯', '☕', '🥤', '🧋', '🍰', '🥐'];
 const HARI_MINGGU = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
-function escHtml(val) {
-  return String(val == null ? '' : val)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
 function seedAngkaMerchant(id) {
   let h = 0;
   for (let i = 0; i < String(id).length; i++) h = (h * 31 + String(id).charCodeAt(i)) % 997;
@@ -175,8 +167,8 @@ function mOverview(m, isPro, metrik) {
   <div class="card" style="padding:16px;margin-bottom:14px">
     <div class="row sp wrap" style="gap:8px;margin-bottom:12px">
       <div>
-        <b>📈 Grafik Kunjungan & Redeem Mingguan (7 Hari)</b>
-        <div class="mut">Tren kunjungan halaman merchant dan penukaran voucher per hari</div>
+        <b>📈 Grafik Kunjungan &amp; Redeem Mingguan (7 Hari)</b>
+        <div class="mut">Tren kunjungan &amp; penukaran voucher · <span class="tag">🧪 Estimasi Trafik Simulasi</span></div>
       </div>
       <div class="row" style="gap:10px;font-size:12px">
         <span><i class="legend-dot y"></i> Kunjungan Profil</span>
@@ -1034,7 +1026,7 @@ function mAnalytics(m, isPro, metrik) {
   <!-- FUNNEL KONVERSI PELANGGAN -->
   <div class="card" style="padding:16px;margin-bottom:14px">
     <b>🔄 Funnel Konversi Pelanggan (30 Hari)</b>
-    <div class="mut" style="margin-bottom:10px">Perjalanan pengguna dari melihat profil hingga menukarkan voucher di kasir</div>
+    <div class="mut" style="margin-bottom:10px">Angka trafik profil/klik adalah simulasi estimasi lokal, sedangkan transaksi voucher &amp; redeem sinkron dengan aksi di aplikasi.</div>
     ${isPro ? `
       <div class="funnel-list">
         <div class="funnel-step">
@@ -1125,7 +1117,8 @@ function mSubscription(isPro) {
           ${aktif
             ? `<button class="btn s w" disabled>✅ Paket Bisnis Aktif</button>`
             : p.id === 'pro'
-              ? `<button class="btn p w" onclick="mulaiCheckoutMerchantPro()">Upgrade ke Merchant Pro 🚀</button>`
+              ? `<button class="btn p w" onclick="mulaiCheckoutMerchantPro()">Upgrade ke Merchant Pro 🚀</button>
+                 <button class="btn s w" style="margin-top:6px;font-size:12px;min-height:36px" onclick="ujiCobaMerchantProDemo('pro')">🧪 Uji Coba Demo Merchant Pro</button>`
               : `<button class="btn s w" onclick="S.merchantSub.tier='basic';tulisLokal('vybite-m-sub',S.merchantSub);R()">Kembali ke Basic</button>`}
         </div>
       </div>`;

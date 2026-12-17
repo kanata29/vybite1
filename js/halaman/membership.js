@@ -33,6 +33,19 @@ function membership() {
     </div>
   </div>
 
+  <!-- AKSES UJI COBA DEMO GRATIS (TANPA TRANSAKSI UANG ASLI) -->
+  <div class="glass row sp wrap" style="padding:12px 16px;margin-bottom:14px;gap:10px">
+    <div class="grow" style="min-width:220px">
+      <b>🧪 Uji Coba Demo Semua Paket (Gratis Rp0)</b>
+      <div class="mut">Ingin langsung mencoba fitur Standard &amp; Premium seperti Request Reservasi, Food Trail, dan Kontekstual? Aktifkan instan di mode demo tanpa biaya.</div>
+    </div>
+    <div class="row wrap" style="gap:6px">
+      <button class="chip ${m.tier === 'basic' ? 'on' : ''}" onclick="ujiCobaPaketDemo('basic')">Basic</button>
+      <button class="chip ${m.tier === 'standard' ? 'on' : ''}" onclick="ujiCobaPaketDemo('standard')">Standard Demo</button>
+      <button class="chip ${m.tier === 'premium' ? 'on' : ''}" onclick="ujiCobaPaketDemo('premium')">👑 Premium Demo</button>
+    </div>
+  </div>
+
   <!-- 3 PRICING CARDS -->
   <h2>Pilih Paket Langganan</h2>
   <div class="pricing-grid">
@@ -60,7 +73,8 @@ function membership() {
             ? `<button class="btn s w" disabled>✅ Paket Aktif Saat Ini</button>`
             : lebihRendah
               ? `<button class="btn s w" onclick="pilihPaketGratis('${p.id}')">Kembali ke ${p.nama}</button>`
-              : `<button class="btn ${p.id === 'premium' ? 'p' : ''} w" onclick="mulaiCheckoutMembership('${p.id}')">Upgrade Sekarang</button>`}
+              : `<button class="btn ${p.id === 'premium' ? 'p' : ''} w" onclick="mulaiCheckoutMembership('${p.id}')">Upgrade Sekarang</button>
+                 <button class="btn s w" style="margin-top:6px;font-size:12px;min-height:36px" onclick="ujiCobaPaketDemo('${p.id}')">🧪 Uji Coba Demo Gratis</button>`}
         </div>
       </div>`;
     }).join('')}
@@ -108,11 +122,11 @@ function membership() {
 }
 
 function pilihPaketGratis(tier) {
-  if (tier === 'basic') {
-    S.membership.tier = 'basic';
-    S.membership.aktifSampai = 'Selamanya';
+  if (tier === 'basic' || tier === 'standard') {
+    S.membership.tier = tier;
+    S.membership.aktifSampai = tier === 'basic' ? 'Selamanya' : tanggalIdSekarang(1);
     tulisLokal('vybite-membership', S.membership);
-    toast('Paket diubah ke Basic (Gratis)');
+    toast(`Paket diubah ke ${namaTier(tier)}`);
     R();
   }
 }
@@ -144,7 +158,7 @@ function checkout() {
     subItem = `${m ? m.nama : v.merchantId} · Berlaku s.d. ${v.berlakuSampai}`;
     harga = v.hargaVoucher;
     hargaAsli = v.hargaNormal;
-    fotoHtml = `<img src="${FOTO}${v.foto}" alt="${v.judul}" style="width:72px;height:72px;object-fit:cover;border-radius:16px" onerror="this.style.display='none'">`;
+    fotoHtml = `<img src="${FOTO}${v.foto}" alt="${escHtml(v.judul)}" style="width:72px;height:72px;object-fit:cover;border-radius:16px" onerror="this.style.display='none'">`;
   } else if (c.tipe === 'membership') {
     judulItem = `Upgrade Vybite ${c.paket.nama}`;
     subItem = `Langganan ${c.durasiBulan} Bulan · Semua benefit ${c.paket.nama} langsung aktif`;
@@ -158,15 +172,19 @@ function checkout() {
   }
 
   return `
-  ${headerHalaman('Checkout Pembayaran 💳', c.tipe === 'voucher' ? 'voucherDetail' : c.tipe === 'merchantSub' ? 'merchant' : 'membership')}
+  ${headerHalaman('Checkout Pembayaran (Demo) 💳', c.tipe === 'voucher' ? 'voucherDetail' : c.tipe === 'merchantSub' ? 'merchant' : 'membership')}
+
+  <div class="glass" style="padding:10px 14px;margin-bottom:12px;font-size:12.5px">
+    🧪 <b>Mode Simulasi Demo — Tanpa Transaksi Uang Asli:</b> Checkout ini berjalan secara lokal di browser untuk simulasi alur transaksi dan penerbitan QR/akses.
+  </div>
 
   <div class="card" style="padding:16px;margin-bottom:14px">
     <div class="mut" style="margin-bottom:8px">Ringkasan Pesanan</div>
     <div class="row">
       ${fotoHtml}
       <div class="grow">
-        <b style="font-size:16px">${judulItem}</b>
-        <div class="mut">${subItem}</div>
+        <b style="font-size:16px">${escHtml(judulItem)}</b>
+        <div class="mut">${escHtml(subItem)}</div>
         <div class="row" style="margin-top:6px;gap:8px">
           <b style="font-size:18px">${harga === 0 ? 'GRATIS (Rp0)' : Rp(harga)}</b>
           ${hargaAsli > harga ? `<span class="mut" style="text-decoration:line-through">${Rp(hargaAsli)}</span>` : ''}
@@ -184,7 +202,7 @@ function checkout() {
     </div>` : ''}
 
   <div class="card" style="padding:16px;margin-bottom:14px">
-    <b>Metode Pembayaran (Simulasi)</b>
+    <b>Metode Pembayaran (Simulasi Lokal)</b>
     <div class="chips wr" style="margin-top:10px">
       ${METODE_BAYAR.map(m => `<button class="chip ${c.metode === m[0] ? 'on' : ''}" onclick="S.checkout.metode='${m[0]}';R()">${m[1]}</button>`).join('')}
     </div>
@@ -194,19 +212,19 @@ function checkout() {
     <div class="row sp"><span>Subtotal</span><b>${harga === 0 ? 'Rp0' : Rp(harga)}</b></div>
     <div class="row sp" style="margin-top:4px"><span>Biaya Layanan</span><b>Rp0 (Gratis)</b></div>
     <div class="row sp" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:17px">
-      <b>Total Bayar</b><b>${harga === 0 ? 'Rp0' : Rp(harga)}</b>
+      <b>Total Simulasi</b><b>${harga === 0 ? 'Rp0' : Rp(harga)}</b>
     </div>
   </div>
 
   <button class="btn w" onclick="prosesBayarSimulasi()">
-    ${harga === 0 ? 'Klaim Gratis Sekarang 🎉' : 'Bayar Sekarang (' + c.metode + ') 💳'}
+    ${harga === 0 ? 'Klaim Gratis Sekarang 🎉' : 'Simulasikan Pembayaran (' + c.metode + ') 💳'}
   </button>`;
 }
 
 function prosesBayarSimulasi() {
   const c = S.checkout;
   if (!c) return;
-  const tglKini = '04 Des 2026';
+  const tglKini = tanggalIdSekarang();
 
   if (c.tipe === 'voucher') {
     const v = c.voucher;
@@ -229,14 +247,12 @@ function prosesBayarSimulasi() {
     S.myVouchers.unshift(owned);
     tulisLokal('vybite-my-vouchers', S.myVouchers);
 
-    // Update terjual pada voucher
-    const target = S.customVouchers.find(x => x.id === v.id) || VOUCHER_AWAL.find(x => x.id === v.id);
-    if (target) target.terjual = (target.terjual || 0) + 1;
-    tulisLokal('vybite-m-vouchers', S.customVouchers);
+    // Update terjual pada voucher secara persisten
+    catatStatVoucher(v.id, { terjual: 1 });
 
     S.checkoutSukses = { tipe: 'voucher', owned, metode: c.metode };
     S.checkout = null;
-    toast('Pembayaran berhasil! Voucher masuk ke My Vouchers 🎟️');
+    toast('Simulasi selesai! Voucher masuk ke My Vouchers 🎟️');
     R();
     return;
   }
@@ -244,9 +260,7 @@ function prosesBayarSimulasi() {
   if (c.tipe === 'membership') {
     const p = c.paket;
     const total = p.harga * c.durasiBulan;
-    const akhir = new Date(2026, 11 + c.durasiBulan, 4);
-    const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const tglAkhir = `${akhir.getDate()} ${bln[akhir.getMonth()]} ${akhir.getFullYear()}`;
+    const tglAkhir = tanggalIdSekarang(c.durasiBulan);
     S.membership.tier = p.id;
     S.membership.aktifSampai = tglAkhir;
     S.membership.riwayat.unshift({
@@ -255,27 +269,28 @@ function prosesBayarSimulasi() {
       harga: total,
       tanggal: tglKini,
       periode: `${c.durasiBulan} Bulan (s.d. ${tglAkhir})`,
-      metode: c.metode,
+      metode: c.metode + ' (Simulasi Demo)',
       status: 'Aktif',
     });
     tulisLokal('vybite-membership', S.membership);
     S.checkoutSukses = { tipe: 'membership', paket: p, total, tglAkhir, metode: c.metode };
     S.checkout = null;
-    toast(`Selamat! Membership ${p.nama} aktif 🎉`);
+    toast(`Selamat! Membership ${p.nama} aktif (Simulasi Demo) 🎉`);
     R();
     return;
   }
 
   if (c.tipe === 'merchantSub') {
     const p = c.paket;
+    const tglAkhirM = tanggalIdSekarang(1);
     S.merchantSub.tier = p.id;
-    S.merchantSub.aktifSampai = '04 Jan 2027';
+    S.merchantSub.aktifSampai = tglAkhirM;
     S.merchantSub.riwayat.unshift({
       id: 'MSUB-' + Math.floor(100 + Math.random() * 900),
       paket: p.nama,
       harga: p.harga,
       tanggal: tglKini,
-      periode: '1 Bulan (s.d. 04 Jan 2027)',
+      periode: `1 Bulan (s.d. ${tglAkhirM})`,
       status: 'Aktif',
     });
     tulisLokal('vybite-m-sub', S.merchantSub);

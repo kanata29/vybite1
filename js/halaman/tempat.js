@@ -48,38 +48,41 @@ function place() {
             ${p.hiddenGem ? '<span> · 💎 Hidden Gem</span>' : ''}
             ${sk.worth >= 85 ? '<span> · Worth It ✓</span>' : ''}
           </div>
-          <h1 style="font-size:24px">${p.nama}</h1>
+          <h1 style="font-size:24px">${escHtml(p.nama)}</h1>
         </div>
         <div class="worth-badge"><b>${sk.worth}</b><small>WORTH IT</small></div>
       </div>
+      <div class="row wrap" style="gap:6px;margin-top:8px">
+        <span class="tag ${p.sourceType === 'partner_verified' ? 'b' : 'y'}">${p.sourceType === 'partner_verified' ? '✓ Mitra Terverifikasi' : '🧪 Data Sampel Demo'}</span>
+        ${p.reservasiTersedia ? '<span class="tag p">🎁 Support Reservasi &amp; Surprise</span>' : ''}
+      </div>
       <div class="mut" style="margin:10px 0 8px;display:flex;flex-direction:column;gap:3px">
         <div>⭐ <b style="color:var(--ink)">${sk.rating}</b> (${sk.jumlah} review) · ${Rp(p.harga[0])} – ${Rp(p.harga[1])}</div>
-        <div>📍 ${p.alamat} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
-        <div>🕒 ${p.jam} · ✨ ${p.suasana}</div>
+        <div>📍 ${escHtml(p.alamat)} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
+        <div>🕒 ${escHtml(p.jam)} · ✨ ${escHtml(p.suasana)}</div>
       </div>
-      <p style="margin-top:6px">${p.deskripsi}</p>
+      <p style="margin-top:6px">${escHtml(p.deskripsi)}</p>
       ${(p.fasilitas || []).length || p.label.length ? `
         <div class="mut" style="margin-top:8px;font-size:12px">
-          ${[...p.label.slice(0, 2), ...(p.fasilitas || [])].join(' · ')}
+          ${[...p.label.slice(0, 2), ...(p.fasilitas || [])].map(escHtml).join(' · ')}
         </div>` : ''}
 
       <!-- 3. TOMBOL AKSI + RUTE GOOGLE MAPS -->
       <div class="aksi">
-        <button class="btn ${S.saved.has(p.id) ? 'p' : ''}" onclick="simpan('${p.id}')">${S.saved.has(p.id) ? '❤️ Saved' : '🤍 Save'}</button>
-        <button class="btn s" onclick="bukaForm('${p.id}')">✍️ Review</button>
-        <button class="btn s" onclick="toast('Link disalin 🔗')">🔗 Share</button>
+        <button class="btn ${S.saved.has(p.id) ? 'p' : ''}" onclick="simpan('${escHtml(p.id)}')">${S.saved.has(p.id) ? '❤️ Saved' : '🤍 Save'}</button>
+        <button class="btn s" onclick="bukaForm('${escHtml(p.id)}')">✍️ Review</button>
+        <button class="btn s" onclick="bagikanLink('${escHtml(p.nama)}','Tempat kuliner di Vybite','place/${escHtml(p.id)}')">🔗 Share</button>
         <a class="btn b" href="${urlRute(p)}" target="_blank" rel="noopener">🧭 Rute</a>
       </div>
 
       <!-- PINTASAN BUCKET LIST, FOOD TRAIL & RESERVASI/SURPRISE PREMIUM -->
       <div class="chips wr" style="margin:6px 0">
-        <button class="chip" onclick="tambahCepatBucket('${p.id}')">📝 + Bucket List</button>
-        <button class="chip" onclick="tambahCepatTrail('${p.id}')">🗺️ + Food Trail</button>
-        <button class="chip ${isPremium ? 'on' : ''}" onclick="bukaReservasiTempat('${p.id}')">
+        <button class="chip" onclick="tambahCepatBucket('${escHtml(p.id)}')">📝 + Bucket List</button>
+        <button class="chip" onclick="tambahCepatTrail('${escHtml(p.id)}')">🗺️ + Food Trail</button>
+        <button class="chip ${isPremium ? 'on' : ''}" onclick="bukaReservasiTempat('${escHtml(p.id)}')">
           ${isPremium ? '🎁 Reservasi / Kejutan VIP' : '🔒 Reservasi VIP (Premium)'}
         </button>
       </div>
-      ${S.reservasiDraft && S.reservasiDraft.id === p.id ? formReservasiVIP(p) : ''}
       ${linkSosmed(p)}
 
       <!-- VOUCHER MENU TERSEDIA (OTOMATIS SESUAI MERCHANT INI) -->
@@ -145,10 +148,14 @@ function place() {
         ${p.menu.map((m, i) => ({ m, i })).filter(x => S.menuTab === 'semua' || x.m.tipe === S.menuTab).map(x => kartuMenu(p, x.m, x.i)).join('')}
       </div>
       <div class="mut" style="margin-top:8px">
-        ${p.link.katalog ? 'Ini menu pilihan. Menu lainnya ada di katalog resto.' : `Menampilkan ${p.menu.length} menu pilihan.`}
+        ${p.link.katalog ? 'Ini menu pilihan. Menu lainnya ada di katalog resto.' : `Menampilkan ${p.menu.length} menu pilihan (daftar &amp; harga referensi demo/estimasi).`}
         ${p.menu.some(m => m.estimasi) ? ' Harga bertanda ± masih perkiraan.' : ''}
       </div>
       ${p.link.katalog ? `<a class="btn b w" style="margin-top:10px;text-align:center;display:block" href="${p.link.katalog}" target="_blank" rel="noopener">📖 Lihat menu lengkap</a>` : ''}
+
+      <!-- LOKASI PADA PETA -->
+      <h2>📍 Lokasi di Peta Semarang</h2>
+      ${renderKomponenPeta([p], { id: 'place-map-' + p.id })}
 
       <!-- FOTO DARI PENGUNJUNG -->
       ${p.fotoPengguna.length ? `
@@ -156,7 +163,7 @@ function place() {
         <div class="foto-grid">${p.fotoPengguna.map(f => `<img src="${urlFoto(p, f)}" alt="Foto pengunjung" loading="lazy" onclick="bukaFoto(this.src)" onerror="this.remove()">`).join('')}</div>` : ''}
 
       <!-- 6. ULASAN + BALASAN MERCHANT -->
-      <h2>Ulasan <button class="chip" onclick="bukaForm('${p.id}')">✍️ Tulis ulasan</button></h2>
+      <h2>Ulasan <button class="chip" onclick="bukaForm('${escHtml(p.id)}')">✍️ Tulis ulasan</button></h2>
       ${S.formUlasan ? formUlasan(p) : ''}
       ${daftarUlasan.map((u, idx) => kartuUlasan(u, balasanMap[idx])).join('') || '<div class="mut">Belum ada ulasan. Jadi yang pertama!</div>'}
 
@@ -193,14 +200,6 @@ function bukaReservasiTempat(id) {
   mulaiRequestDariTempat(id);
 }
 
-function formReservasiVIP() {
-  return '';
-}
-
-function kirimReservasiVIP() {
-  return;
-}
-
 /* ---------- Galeri & Sosmed ---------- */
 function tandaiGaleri(el) {
   const i = Math.round(el.scrollLeft / el.clientWidth);
@@ -225,12 +224,12 @@ function kartuMenu(p, m, i) {
   <div class="kartu-menu">
     <div class="foto-menu">${fotoMenu(p, m)}</div>
     <div class="isi">
-      <b>${m.nama}</b>
-      ${m.deskripsi ? `<div class="mut" style="font-size:11.5px;margin:2px 0 4px;line-height:1.35">${m.deskripsi}</div>` : ''}
+      <b>${escHtml(m.nama)}</b>
+      ${m.deskripsi ? `<div class="mut" style="font-size:11.5px;margin:2px 0 4px;line-height:1.35">${escHtml(m.deskripsi)}</div>` : ''}
       <div class="mut">${r ? `⭐ ${r.rata} (${r.n} rating)` : 'Belum ada rating'}</div>
       <div class="row sp">
         <b class="harga-menu">${teksHarga(m)}</b>
-        <button class="chip kecil" onclick="rateMenu('${p.id}',${i})">Rate</button>
+        <button class="chip kecil" onclick="rateMenu('${escHtml(p.id)}',${i})">Rate</button>
       </div>
     </div>
   </div>`;
@@ -238,16 +237,17 @@ function kartuMenu(p, m, i) {
 const setMenuTab = t => { S.menuTab = t; R(); };
 
 function kartuUlasan(u, balasanMerchant) {
+  const inisial = escHtml((u.user || 'U')[0]);
   return `
   <div class="card" style="padding:12px;margin-bottom:8px">
     <div class="row">
-      <div class="av" style="width:32px;height:32px">${u.user[0]}</div>
-      <b>${u.user}</b> ${u.user === 'Kamu' ? '<span class="tag y">Ulasanmu</span>' : ''}
+      <div class="av" style="width:32px;height:32px">${inisial}</div>
+      <b>${escHtml(u.user)}</b> ${u.user === 'Kamu' ? '<span class="tag y">Ulasanmu</span>' : ''}
       <span>${'⭐'.repeat(u.bintang)}</span>
     </div>
-    ${u.teks ? `<div style="margin-top:6px">${u.teks}</div>` : ''}
-    ${(u.pesan || []).length ? `<div style="margin-top:6px">${u.pesan.map(x => `<span class="tag">🍽️ ${x.menu} · ${'⭐'.repeat(x.bintang)}</span>`).join('')}</div>` : ''}
-    ${balasanMerchant ? `<div class="glass" style="padding:8px 12px;margin-top:8px;font-size:12.5px"><b>🏪 Balasan Merchant:</b> ${balasanMerchant}</div>` : ''}
+    ${u.teks ? `<div style="margin-top:6px">${escHtml(u.teks)}</div>` : ''}
+    ${(u.pesan || []).length ? `<div style="margin-top:6px">${u.pesan.map(x => `<span class="tag">🍽️ ${escHtml(x.menu)} · ${'⭐'.repeat(x.bintang)}</span>`).join('')}</div>` : ''}
+    ${balasanMerchant ? `<div class="glass" style="padding:8px 12px;margin-top:8px;font-size:12.5px"><b>🏪 Balasan Merchant:</b> ${escHtml(balasanMerchant)}</div>` : ''}
   </div>`;
 }
 
@@ -296,9 +296,9 @@ function formUlasan(p) {
     <b style="display:block;margin-top:14px">3. Rating keseluruhan</b>
     <div style="margin:4px 0">${inputBintang('nilaiAll', '', d.bintang)}</div>
 
-    <textarea class="in area" placeholder="Ceritain pengalamanmu… (opsional)" oninput="S.draft.teks=this.value">${d.teks}</textarea>
+    <textarea class="in area" placeholder="Ceritain pengalamanmu… (opsional)" oninput="S.draft.teks=this.value">${escHtml(d.teks)}</textarea>
     <div class="row" style="margin-top:10px">
-      <button class="btn" onclick="kirimUlasan('${p.id}')">Kirim ulasan</button>
+      <button class="btn" onclick="kirimUlasan('${escHtml(p.id)}')">Kirim ulasan</button>
       <button class="btn s" onclick="tutupForm()">Batal</button>
     </div>
   </div>`;

@@ -27,6 +27,7 @@ function explore() {
   const f = S.f;
   const daftarTempat = semuaTempat();
   const daftarSuasana = ['Semua', ...new Set(daftarTempat.map(p => p.suasana).filter(Boolean))];
+  const daftarArea = ['Semua', ...new Set(daftarTempat.map(p => p.area).filter(Boolean))];
   const daftarFasilitas = ['Semua', 'Wi-Fi', 'Colokan', 'AC', 'Parkir', 'Buka 24 Jam', 'Outdoor Taman', 'Halal'];
 
   return `
@@ -37,8 +38,8 @@ function explore() {
 
   <!-- SEARCH BAR + TOMBOL NEAR ME + TOGGLE LIST/MAP -->
   <div class="row wrap" style="margin:12px 0 8px;gap:8px">
-    <input class="in grow" style="min-width:200px" id="explore-search" placeholder="Cari katsu, kopi, cafe, alamat…"
-           value="${S.q}" oninput="ubahCariExplore(this.value)"
+    <input class="in grow" style="min-width:200px" id="explore-search" placeholder="Cari katsu, kopi, cafe, area Semarang…"
+           value="${escHtml(S.q)}" oninput="ubahCariExplore(this.value)"
            onkeydown="if(event.key==='Enter')simpanRiwayatCari(this.value)">
     <div class="row" style="gap:8px">
       <button class="btn ${f.nearMe ? 'b' : 's'}" onclick="toggleNearMe()">📍 Near Me</button>
@@ -52,7 +53,7 @@ function explore() {
   ${punyaAkses('standard') && S.riwayatCari.length ? `
     <div class="chips" style="margin-bottom:6px">
       <span class="mut" style="align-self:center;white-space:nowrap">Terakhir:</span>
-      ${S.riwayatCari.slice(0, 5).map(r => `<button class="chip kecil" onclick="S.q='${r.replace(/'/g, '')}';R()">🕒 ${r}</button>`).join('')}
+      ${S.riwayatCari.slice(0, 5).map((r, i) => `<button class="chip kecil" onclick="pilihRiwayatCari(${i})">🕒 ${escHtml(r)}</button>`).join('')}
     </div>` : ''}
 
   <!-- FILTER KATEGORI UTAMA -->
@@ -63,7 +64,7 @@ function explore() {
     ${f.nearMe ? `
       <div class="row sp wrap" style="gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)">
         <div class="row wrap" style="gap:8px">
-          <b style="font-size:13px">Radius dari ${S.geo.label}:</b>
+          <b style="font-size:13px">Radius dari ${escHtml(S.geo.label)}:</b>
           ${barisChip(FILTER_RADIUS, f.radiusKm, 'setRadius')}
         </div>
         <button class="chip kecil" onclick="mintaIzinLokasi()">↻ Refresh Lokasi</button>
@@ -72,17 +73,22 @@ function explore() {
     <div class="chips wr">
       ${FILTER_HARGA.map(c => `<button class="chip ${c[0] == f.hargaMaks ? 'on' : ''}" onclick="setHarga(${c[0]})">${c[1]}</button>`).join('')}
       <button class="chip ${f.openNow ? 'on' : ''}" onclick="S.f.openNow=!S.f.openNow;R()">🕒 Buka Sekarang</button>
+      <button class="chip ${f.hanyaVoucher ? 'on' : ''}" onclick="S.f.hanyaVoucher=!S.f.hanyaVoucher;R()">🎟️ Ada Voucher</button>
       ${FILTER_RATING.map(c => `<button class="chip ${c[0] == f.ratingMin ? 'on' : ''}" onclick="setRatingMin(${c[0]})">${c[1]}</button>`).join('')}
     </div>
 
-    <div class="filter-selects">
+    <div class="filter-selects" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
+      <select class="in" style="min-height:38px;padding:7px 12px;font-size:13px" onchange="S.f.area=this.value;isiDaftarExplore()">
+        <option value="Semua">Area: Semua Semarang</option>
+        ${daftarArea.filter(x => x !== 'Semua').map(x => `<option value="${escHtml(x)}" ${f.area === x ? 'selected' : ''}>Area: ${escHtml(x)}</option>`).join('')}
+      </select>
       <select class="in" style="min-height:38px;padding:7px 12px;font-size:13px" onchange="S.f.suasana=this.value;isiDaftarExplore()">
         <option value="Semua">Suasana: Semua</option>
-        ${daftarSuasana.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.suasana === x ? 'selected' : ''}>Suasana: ${x}</option>`).join('')}
+        ${daftarSuasana.filter(x => x !== 'Semua').map(x => `<option value="${escHtml(x)}" ${f.suasana === x ? 'selected' : ''}>Suasana: ${escHtml(x)}</option>`).join('')}
       </select>
       <select class="in" style="min-height:38px;padding:7px 12px;font-size:13px" onchange="S.f.fasilitas=this.value;isiDaftarExplore()">
         <option value="Semua">Fasilitas: Semua</option>
-        ${daftarFasilitas.filter(x => x !== 'Semua').map(x => `<option value="${x}" ${f.fasilitas === x ? 'selected' : ''}>Fasilitas: ${x}</option>`).join('')}
+        ${daftarFasilitas.filter(x => x !== 'Semua').map(x => `<option value="${escHtml(x)}" ${f.fasilitas === x ? 'selected' : ''}>Fasilitas: ${escHtml(x)}</option>`).join('')}
       </select>
     </div>
 
@@ -168,6 +174,14 @@ function simpanRiwayatCari(val) {
   tulisLokal('vybite-riwayat-cari', S.riwayatCari);
 }
 
+function pilihRiwayatCari(idx) {
+  const q = S.riwayatCari[idx];
+  if (q != null) {
+    S.q = q;
+    R();
+  }
+}
+
 function toggleNearMe() {
   S.f.nearMe = !S.f.nearMe;
   if (S.f.nearMe) {
@@ -192,16 +206,18 @@ function hasilFilterExplore() {
   return semuaTempat()
     .filter(p => {
       if (f.jenis === 'Semua') return true;
-      if (f.jenis === 'Coffee Shop') return p.subJenis === 'Coffee Shop' || p.rasa.includes('kopi');
+      if (f.jenis === 'Coffee Shop') return p.jenis === 'Coffee Shop' || p.subJenis === 'Coffee Shop' || p.rasa.includes('kopi');
       return p.jenis === f.jenis;
     })
     .filter(p => !f.hargaMaks || p.harga[0] <= f.hargaMaks)
     .filter(p => !f.ratingMin || hitungSkor(p).rating >= f.ratingMin)
     .filter(p => !f.openNow || apakahBukaSekarang(p))
+    .filter(p => !f.hanyaVoucher || voucherMerchant(p.id).length > 0)
+    .filter(p => !f.area || f.area === 'Semua' || p.area === f.area)
     .filter(p => f.suasana === 'Semua' || p.suasana === f.suasana)
     .filter(p => f.fasilitas === 'Semua' || (p.fasilitas || []).includes(f.fasilitas))
     .filter(p => !f.nearMe || jarakAngka(p) <= f.radiusKm)
-    .filter(p => !q || (p.nama + ' ' + p.alamat + ' ' + p.jenis + ' ' + p.suasana + ' ' + p.kategori.join(' ') + ' ' + p.rasa.join(' ') + ' ' + p.menu.map(m => m.nama).join(' ')).toLowerCase().includes(q))
+    .filter(p => !q || (p.nama + ' ' + p.alamat + ' ' + (p.area || '') + ' ' + p.jenis + ' ' + p.suasana + ' ' + p.kategori.join(' ') + ' ' + p.rasa.join(' ') + ' ' + p.menu.map(m => m.nama).join(' ')).toLowerCase().includes(q))
     .sort((a, b) => {
       if (f.urut === 'near') return jarakAngka(a) - jarakAngka(b);
       if (f.urut === 'rat') return hitungSkor(b).rating - hitungSkor(a).rating;
@@ -229,13 +245,13 @@ function isiDaftarExplore() {
 
   if (f.peta) {
     kotak.innerHTML = `
-      <div class="mut" style="margin-bottom:8px">Menampilkan <b>${hasil.length}</b> tempat di peta · Klik pin untuk info singkat</div>
+      <div class="mut" style="margin-bottom:8px">Menampilkan <b>${hasil.length}</b> tempat di peta Semarang · Klik pin untuk detail singkat</div>
       ${renderKomponenPeta(hasil)}
       <h2 style="margin-top:20px">Daftar Singkat (${hasil.length})</h2>
       <div class="list-explore">${hasil.map(kartuListExplore).join('')}</div>`;
   } else {
     kotak.innerHTML = `
-      <div class="mut" style="margin-bottom:10px">Menampilkan <b>${hasil.length}</b> tempat kuliner${f.nearMe ? ` dalam radius ${f.radiusKm} km` : ''}</div>
+      <div class="mut" style="margin-bottom:10px">Menampilkan <b>${hasil.length}</b> tempat kuliner Semarang${f.nearMe ? ` dalam radius ${f.radiusKm} km` : ''}</div>
       <div class="list-explore">${hasil.map(kartuListExplore).join('')}</div>`;
   }
 }
@@ -243,24 +259,25 @@ function isiDaftarExplore() {
 function kartuListExplore(p) {
   const sk = hitungSkor(p);
   const buka = apakahBukaSekarang(p);
+  const vcCount = voucherMerchant(p.id).length;
   const fasText = (p.fasilitas || []).slice(0, 3).join(' · ');
   return `
-  <div class="card list-item-explore" onclick="go('place','${p.id}')">
+  <div class="card list-item-explore" onclick="go('place','${escHtml(p.id)}')">
     <div class="list-thumb">${fotoTempat(p, 0)}</div>
     <div class="grow" style="min-width:0;display:flex;flex-direction:column;justify-content:space-between">
       <div>
         <div class="row sp" style="gap:8px">
-          <b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.nama}</b>
+          <b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</b>
           <span class="tag ${buka ? 'y' : ''}" style="flex:none">${buka ? 'Buka' : 'Tutup'}</span>
         </div>
-        <div class="mut" style="margin:3px 0">⭐ ${sk.rating} (${sk.jumlah}) · ${p.jenis} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
-        <div class="mut">${Rp(p.harga[0])} – ${Rp(p.harga[1])} · ${p.jam}</div>
+        <div class="mut" style="margin:3px 0">⭐ ${sk.rating} (${sk.jumlah}) · ${escHtml(p.jenis)} · <b style="color:var(--ink)">${teksJarak(p)}</b></div>
+        <div class="mut">${Rp(p.harga[0])} – ${Rp(p.harga[1])} · ${escHtml(p.area || 'Semarang')}${vcCount ? ` · <b style="color:#d97706">🎟️ ${vcCount} Voucher</b>` : ''}</div>
       </div>
       <div class="row sp" style="margin-top:8px;gap:8px">
         <span class="mut" style="font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-          ${p.boostAktif ? '✨ Promosi · ' : ''}${fasText || p.alamat}
+          ${p.sourceType === 'partner_verified' ? '✓ Mitra · ' : '🧪 Demo · '}${p.boostAktif ? '✨ Promosi · ' : ''}${escHtml(fasText || p.alamat)}
         </span>
-        <button class="btn" style="padding:6px 12px;min-height:32px;font-size:12px;flex:none" onclick="event.stopPropagation();go('place','${p.id}')">Detail</button>
+        <button class="btn" style="padding:6px 12px;min-height:32px;font-size:12px;flex:none" onclick="event.stopPropagation();go('place','${escHtml(p.id)}')">Detail</button>
       </div>
     </div>
   </div>`;
@@ -268,6 +285,6 @@ function kartuListExplore(p) {
 
 function resetFilterExplore() {
   S.q = '';
-  S.f = { jenis: 'Semua', hargaMaks: 0, urut: 'pop', peta: S.f.peta, nearMe: false, radiusKm: 5, ratingMin: 0, openNow: false, suasana: 'Semua', fasilitas: 'Semua' };
+  S.f = { jenis: 'Semua', hargaMaks: 0, urut: 'pop', peta: S.f.peta, nearMe: false, radiusKm: 5, ratingMin: 0, openNow: false, hanyaVoucher: false, area: 'Semua', suasana: 'Semua', fasilitas: 'Semua' };
   R();
 }

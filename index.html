@@ -14,6 +14,7 @@ try { var t = localStorage.getItem('vybite-tema') || 'light'; document.documentE
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/vendor/leaflet.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -40,6 +41,7 @@ try { var t = localStorage.getItem('vybite-tema') || 'light'; document.documentE
 <script src="js/data/tempat/kopitagram.js"></script>
 <script src="js/data/tempat/batterhub.js"></script>
 <script src="js/data/tempat/dessert.js"></script>
+<script src="js/data/tempat/ekspansi_semarang.js"></script>
 
 <script src="js/data/terserah.js"></script>
 <script src="js/data/lainnya.js"></script>
@@ -47,7 +49,9 @@ try { var t = localStorage.getItem('vybite-tema') || 'light'; document.documentE
 <script src="js/data/feedback.js"></script>
 <script src="js/data/periksa.js"></script>
 
-<!-- 2. STATE & LOGIKA -->
+<!-- 2. STATE, VENDOR & LOGIKA -->
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/leaflet.js"></script>
 <script src="js/state.js"></script>
 <script src="js/logika.js"></script>
 
@@ -69,6 +73,8 @@ try { var t = localStorage.getItem('vybite-tema') || 'light'; document.documentE
 <script src="js/halaman/membership.js"></script>
 <script src="js/halaman/fitur.js"></script>
 <script src="js/halaman/merchant.js"></script>
+<script src="js/halaman/admin.js"></script>
+<script src="js/halaman/support.js"></script>
 <script src="js/halaman/profil.js"></script>
 <script src="js/halaman/feedback.js"></script>
 

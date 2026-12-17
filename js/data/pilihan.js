@@ -5,9 +5,9 @@
    peringatan di Console browser (F12) dan toast saat dibuka.
    ========================================================= */
 
-// jenis tempat → dipakai filter di Explore
-const JENIS_TEMPAT = ['Street Food', 'Cafe', 'Restoran', 'Dessert'];
-const IKON_JENIS   = { 'Street Food': '🍢', 'Cafe': '☕', 'Restoran': '🍛', 'Dessert': '🍧' };
+// jenis tempat → dipakai filter di Explore, Squad Bites, dan Merchant Profile
+const JENIS_TEMPAT = ['Street Food', 'Cafe', 'Coffee Shop', 'Restoran', 'Dessert'];
+const IKON_JENIS   = { 'Street Food': '🍢', 'Cafe': '☕', 'Coffee Shop': '🧋', 'Restoran': '🍛', 'Dessert': '🍧' };
 
 // dipakai fitur Terserah? dan VibeMatch
 const KATEGORI_MAKAN = ['berat', 'ringan', 'dessert', 'minuman'];

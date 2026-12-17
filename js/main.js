@@ -30,6 +30,7 @@ const ROUTER = {
   helpCenter,
   profile,
   merchant,
+  admin: adminDashboard,
   feedback,
 };
 
@@ -60,6 +61,7 @@ function terapkanRouteDariUrl() {
   if (ROUTER[halamanRaw]) {
     S.view = halamanRaw;
     S.arg = arg;
+    if (halamanRaw === 'myVouchers' && arg) S.qrModalKode = arg;
     if (HALAMAN_UTAMA.includes(halamanRaw)) S.tab = halamanRaw;
   }
 }

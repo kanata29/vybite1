@@ -22,7 +22,7 @@ TEMPAT.push(buatTempat({
   skor: [90, 76, 88, 82, 78, 82],          // rasa, harga, porsi, pelayanan, suasana, overall
 
   // --- foto ---
-  foto: ['depan.jpg', 'sei-ayam-nasi.jpg'],
+  foto: ['depan.jpg'],
   fotoPengguna: [],   // foto dari pengunjung
 
   // --- menu (harga: null → tampil "Cek harga"; estimasi: true → tampil "±Rp") ---

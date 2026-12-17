@@ -86,7 +86,8 @@ function cal() {
           const iso = `${bulanPrefix}${String(tgl).padStart(2, '0')}`;
           const adaEv = tglBerEvent.has(tgl);
           const dipilih = c.pilihTgl === iso;
-          const hariIni = c.tahun === 2026 && c.bulan === 12 && tgl === 4;
+          const skrg = new Date();
+          const hariIni = c.tahun === skrg.getFullYear() && c.bulan === (skrg.getMonth() + 1) && tgl === skrg.getDate();
           const cls = dipilih ? 'td' : adaEv ? 'ev' : hariIni ? 'today-ring' : '';
           return `<div class="${cls}" style="cursor:pointer" onclick="pilihTanggalCal('${iso}')">${tgl}${adaEv ? '<span class="cal-dot">•</span>' : ''}</div>`;
         }).join('')}
@@ -104,10 +105,14 @@ function cal() {
       <select class="in" style="flex:1;min-width:130px;padding:8px 12px" onchange="S.cal.lokasi=this.value;R()">
         <option value="Semua" ${c.lokasi === 'Semua' ? 'selected' : ''}>📍 Semua Lokasi</option>
         <option value="Dekat Saya" ${c.lokasi === 'Dekat Saya' ? 'selected' : ''}>📍 Dekat Saya (≤ 5 km)</option>
-        <option value="Gajah Mada" ${c.lokasi === 'Gajah Mada' ? 'selected' : ''}>Gajah Mada / Tengah</option>
+        <option value="Kota Lama" ${c.lokasi === 'Kota Lama' ? 'selected' : ''}>Kota Lama</option>
+        <option value="Pleburan" ${c.lokasi === 'Pleburan' ? 'selected' : ''}>Pleburan</option>
+        <option value="Pemuda" ${c.lokasi === 'Pemuda' ? 'selected' : ''}>Pemuda / Tengah</option>
+        <option value="Gajah Mada" ${c.lokasi === 'Gajah Mada' ? 'selected' : ''}>Gajah Mada</option>
         <option value="Sultan Agung" ${c.lokasi === 'Sultan Agung' ? 'selected' : ''}>Sultan Agung / Candisari</option>
-        <option value="Majapahit" ${c.lokasi === 'Majapahit' ? 'selected' : ''}>Majapahit</option>
+        <option value="Tembalang" ${c.lokasi === 'Tembalang' ? 'selected' : ''}>Tembalang</option>
         <option value="Dr. Cipto" ${c.lokasi === 'Dr. Cipto' ? 'selected' : ''}>Dr. Cipto</option>
+        <option value="Puri Maerokoco" ${c.lokasi === 'Puri Maerokoco' ? 'selected' : ''}>Puri Maerokoco / Barat</option>
       </select>
       <select class="in" style="flex:1;min-width:120px;padding:8px 12px" onchange="S.cal.budgetMaks=+this.value;R()">
         <option value="0" ${c.budgetMaks === 0 ? 'selected' : ''}>💸 Semua Harga</option>
@@ -222,17 +227,20 @@ function eventDetail() {
 
       <!-- 4 TOMBOL AKSI UTAMA -->
       <div class="g2" style="margin-top:14px">
-        <button class="btn ${diingatkan ? 'b' : 's'}" onclick="toggleReminderEvent('${e.id}')">
+        <button class="btn ${diingatkan ? 'b' : 's'}" onclick="toggleReminderEvent('${escHtml(e.id)}')">
           ${diingatkan ? '🔔 Pengingat Aktif' : '🔔 Ingatkan Saya'}
         </button>
-        <button class="btn ${disimpan ? 'p' : 's'}" onclick="toggleSimpanEvent('${e.id}')">
+        <button class="btn ${disimpan ? 'p' : 's'}" onclick="toggleSimpanEvent('${escHtml(e.id)}')">
           ${disimpan ? '❤️ Event Tersimpan' : '🤍 Simpan Event'}
         </button>
         <a class="btn s" style="text-align:center" href="${m ? urlRute(m) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.lokasi)}" target="_blank" rel="noopener">
           🧭 Lihat Lokasi
         </a>
+        <button class="btn s" onclick="bagikanLink('${escHtml(e.judul)}','Event kuliner Vybite','eventDetail/${escHtml(e.id)}')">
+          🔗 Bagikan Event
+        </button>
         ${e.reservasiTersedia || e.hargaTiket > 0 ? `
-          <button class="btn ${terdaftar ? 's' : ''}" onclick="daftarEvent('${e.id}')">
+          <button class="btn ${terdaftar ? 's' : ''}" style="grid-column:1/-1" onclick="daftarEvent('${escHtml(e.id)}')">
             ${terdaftar ? '✅ Terdaftar / Tiket Aktif' : e.eksklusifPremium ? (isPremium ? '👑 Daftar Prioritas' : '🔒 Khusus Premium') : e.hargaTiket > 0 ? '🎟️ Beli Tiket / Reservasi' : '📝 Reservasi Tempat'}
           </button>` : ''}
       </div>
@@ -301,8 +309,7 @@ function daftarEvent(id) {
   if (e.terdaftar >= e.kuota) {
     return toast('Maaf, kuota peserta sudah penuh.');
   }
-  e.terdaftar += 1;
-  tulisLokal('vybite-m-events', S.customEvents);
+  catatDaftarEvent(id);
   S.eventRegistrations.add(id);
   tulisLokal('vybite-event-regs', [...S.eventRegistrations]);
   toast('Berhasil reservasi / mendaftar event! 🎉');
@@ -311,9 +318,11 @@ function daftarEvent(id) {
 
 /* ---------- AGENDA PRIBADI (dalam Calendar) ---------- */
 function renderAgendaPribadi(c, adaTgl) {
+  const blnNama = `${NAMA_BULAN_ID[(c.bulan - 1) % 12]} ${c.tahun}`;
+  const blnSingkat = NAMA_BULAN_ID[(c.bulan - 1) % 12].slice(0, 3);
   return `
   <div class="card" style="padding:14px;margin-top:10px">
-    <b>Agenda Kuliner Pribadi (Desember 2026)</b>
+    <b>Agenda Kuliner Pribadi (${blnNama})</b>
     <div class="row" style="margin-top:10px;gap:8px">
       <input class="in grow" id="ag" placeholder="Mis. Brunch di People’s Cafe">
       <button class="btn" onclick="tambahAgenda()">+ Tambah</button>
@@ -321,8 +330,8 @@ function renderAgendaPribadi(c, adaTgl) {
     <div style="margin-top:12px">
       ${S.agenda.map(a => `
         <div class="row sp" style="padding:8px 0;border-bottom:1px solid var(--line)">
-          <div class="row"><div class="av" style="width:34px;height:34px;background:var(--p)">${a[0]}</div><b>${a[1]}</b></div>
-          <span class="mut">${a[0]} Des 2026</span>
+          <div class="row"><div class="av" style="width:34px;height:34px;background:var(--p)">${escHtml(a[0])}</div><b>${escHtml(a[1])}</b></div>
+          <span class="mut">${escHtml(a[0])} ${blnSingkat} ${c.tahun}</span>
         </div>`).join('')}
     </div>
   </div>`;
@@ -358,8 +367,8 @@ function split() {
   ${headerHalaman('Split Bills 🧾', 'cal')}
   ${item.map((it, i) => `
     <div class="card" style="padding:12px;margin-bottom:8px">
-      <div class="row sp"><b>${it[0]}</b><span>${Rp(it[1])}</span></div>
-      <div class="chips">${orang.map((o, j) => `<button class="chip ${it[2].includes(j) ? 'on' : ''}" onclick="gantiPeserta(${i},${j})">${o}</button>`).join('')}</div>
+      <div class="row sp"><b>${escHtml(it[0])}</b><span>${Rp(it[1])}</span></div>
+      <div class="chips">${orang.map((o, j) => `<button class="chip ${it[2].includes(j) ? 'on' : ''}" onclick="gantiPeserta(${i},${j})">${escHtml(o)}</button>`).join('')}</div>
     </div>`).join('')}
   <div class="row">
     <input class="in" id="in1" placeholder="Item">
@@ -368,7 +377,7 @@ function split() {
   </div>
   <div class="hero" style="margin-top:16px">
     <b>Total ${Rp(total)}</b>
-    ${orang.map((o, j) => `<div class="row sp"><span>${o}</span><b>${Rp(Math.round(perOrang[j]))}</b></div>`).join('')}
+    ${orang.map((o, j) => `<div class="row sp"><span>${escHtml(o)}</span><b>${Rp(Math.round(perOrang[j]))}</b></div>`).join('')}
   </div>`;
 }
 

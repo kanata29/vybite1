@@ -22,7 +22,7 @@ TEMPAT.push(buatTempat({
   skor: [85, 85, 84, 80, 75, 83],          // rasa, harga, porsi, pelayanan, suasana, overall
 
   // --- foto ---
-  foto: ['depan.jpg', 'kebab-black.jpg', 'kebab-original.jpg'],
+  foto: ['depan.jpg'],
   fotoPengguna: [],   // foto dari pengunjung
 
   // --- menu (harga: null → tampil "Cek harga"; estimasi: true → tampil "±Rp") ---

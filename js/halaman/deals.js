@@ -67,12 +67,12 @@ function deals() {
 
   <!-- SEARCH & FILTER MERCHANT -->
   <div class="row wrap" style="gap:8px;margin:12px 0 8px">
-    <input class="in grow" placeholder="Cari menu voucher (Matcha, Croffle, Katsu, Steak…)" value="${S.dealCari}"
+    <input class="in grow" placeholder="Cari menu voucher (Matcha, Croffle, Katsu, Steak…)" value="${escHtml(S.dealCari)}"
            oninput="S.dealCari=this.value;R()">
     <select class="in" style="width:auto;min-width:160px;padding:10px 14px" onchange="S.dealMerchant=this.value;R()">
       <option value="Semua" ${S.dealMerchant === 'Semua' ? 'selected' : ''}>🏪 Semua Merchant</option>
       <option value="near" ${S.dealMerchant === 'near' ? 'selected' : ''}>📍 Merchant Terdekat (≤5 km)</option>
-      ${mList.map(m => `<option value="${m.id}" ${S.dealMerchant === m.id ? 'selected' : ''}>${m.nama}</option>`).join('')}
+      ${mList.map(m => `<option value="${escHtml(m.id)}" ${S.dealMerchant === m.id ? 'selected' : ''}>${escHtml(m.nama)}</option>`).join('')}
     </select>
   </div>
 
@@ -127,8 +127,7 @@ function kartuVoucherMarket(v, kompak = false) {
 const setDealTab = t => { S.dealTab = t; R(); };
 
 function bukaDetailVoucher(id) {
-  const v = semuaVoucher(true).find(x => x.id === id);
-  if (v) v.dilihat = (v.dilihat || 0) + 1;
+  catatStatVoucher(id, { dilihat: 1 });
   go('voucherDetail', id);
 }
 
@@ -177,9 +176,12 @@ function voucherDetail() {
 
       ${!cek.ok && cek.butuhMembership ? bannerKunciMembership(cek.butuhMembership, `Voucher ini khusus member ${namaTier(cek.butuhMembership)}.`) : ''}
 
-      <button class="btn ${cek.ok ? '' : 's'} w" onclick="mulaiBeliVoucher('${v.id}')">
-        ${cek.ok ? (v.hargaVoucher === 0 ? 'Klaim Voucher Gratis Sekarang 🎁' : 'Beli Voucher Sekarang 💳') : '🔒 ' + cek.alasan}
-      </button>
+      <div class="row wrap" style="gap:8px">
+        <button class="btn ${cek.ok ? '' : 's'} grow" onclick="mulaiBeliVoucher('${escHtml(v.id)}')">
+          ${cek.ok ? (v.hargaVoucher === 0 ? 'Klaim Voucher Gratis Sekarang 🎁' : 'Beli Voucher Sekarang 💳') : '🔒 ' + cek.alasan}
+        </button>
+        <button class="btn s" onclick="bagikanLink('${escHtml(v.judul)}','Voucher di Vybite','voucherDetail/${escHtml(v.id)}')">🔗 Bagikan</button>
+      </div>
     </div>
   </div>
 
@@ -301,16 +303,12 @@ function konfirmasiRedeemVoucher(kode) {
   if (!ov) return toast('Kode voucher tidak ditemukan');
   if (ov.status !== 'active') return toast('Voucher ini sudah digunakan atau kedaluwarsa!');
 
-  const now = new Date();
-  const jam = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   ov.status = 'used';
-  ov.waktuRedeem = `04 Des 2026, ${jam}`;
+  ov.waktuRedeem = `${tanggalIdSekarang()}, ${waktuSekarang()}`;
   tulisLokal('vybite-my-vouchers', S.myVouchers);
 
-  // Update statistik redeem pada voucher
-  const target = S.customVouchers.find(x => x.id === ov.voucherId) || VOUCHER_AWAL.find(x => x.id === ov.voucherId);
-  if (target) target.diredeem = (target.diredeem || 0) + 1;
-  tulisLokal('vybite-m-vouchers', S.customVouchers);
+  // Update statistik redeem secara persisten ke localStorage
+  catatStatVoucher(ov.voucherId, { diredeem: 1 });
 
   toast('Redeem berhasil! Status voucher berubah menjadi Used ✅');
   R();

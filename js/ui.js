@@ -12,12 +12,37 @@ const HALAMAN_UTAMA = ['home', 'explore', 'request', 'cal', 'deals', 'profile'];
 const cariTempat = id => dapatTempat(id);
 const namaLokasi = () => S.lokasi.replace(/^\S+\s/, '');
 
+function escHtml(val) {
+  return String(val == null ? '' : val)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function bagikanLink(judul, teks, hashPath) {
+  const cleanHash = String(hashPath || '').replace(/^#?/, '#');
+  const origin = (typeof location !== 'undefined' && location.hostname && !location.hostname.includes('localhost'))
+    ? location.origin + '/'
+    : 'https://vybite.click/';
+  const url = origin + cleanHash;
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(
+      () => toast('Link disalin: ' + url + ' 🔗'),
+      () => toast('Link siap dibagikan: ' + url + ' 🔗')
+    );
+  } else {
+    toast('Link siap dibagikan: ' + url + ' 🔗');
+  }
+}
+
 function toast(pesan) {
   const t = document.createElement('div');
   t.className = 'toast';
   t.textContent = pesan;
   document.body.append(t);
-  setTimeout(() => t.remove(), 2200);
+  setTimeout(() => t.remove(), 2400);
 }
 
 // Pindah halaman. Contoh: go('place', 'katsu')
@@ -76,12 +101,12 @@ function fotoRusak(img) {
 }
 function fotoTempat(p, i = 0, kelas = '') {
   const f = p.foto[i];
-  return f ? `<img class="${kelas}" src="${urlFoto(p, f)}" alt="${p.nama}" loading="lazy" data-kelas="${kelas}" data-emoji="${p.emoji}" onerror="fotoRusak(this)">`
-           : `<div class="ph-emoji ${kelas}">${p.emoji}</div>`;
+  return f ? `<img class="${kelas}" src="${urlFoto(p, f)}" alt="${escHtml(p.nama)}" loading="lazy" data-kelas="${kelas}" data-emoji="${escHtml(p.emoji)}" onerror="fotoRusak(this)">`
+           : `<div class="ph-emoji ${kelas}">${escHtml(p.emoji)}</div>`;
 }
 function fotoMenu(p, m) {
-  return m.foto ? `<img src="${urlFoto(p, m.foto)}" alt="${m.nama}" loading="lazy" data-emoji="${m.emoji || '🍴'}" onerror="fotoRusak(this)">`
-                : `<div class="ph-emoji">${m.emoji || '🍴'}</div>`;
+  return m.foto ? `<img src="${urlFoto(p, m.foto)}" alt="${escHtml(m.nama)}" loading="lazy" data-emoji="${escHtml(m.emoji || '🍴')}" onerror="fotoRusak(this)">`
+                : `<div class="ph-emoji">${escHtml(m.emoji || '🍴')}</div>`;
 }
 const teksHarga = m => m.harga == null ? 'Cek harga' : (m.estimasi ? '±' : '') + Rp(m.harga);
 
@@ -89,7 +114,10 @@ function bukaFoto(src) {
   const kotak = document.createElement('div');
   kotak.className = 'lightbox';
   kotak.onclick = () => kotak.remove();
-  kotak.innerHTML = `<img src="${src}" alt="Foto pengunjung">`;
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = 'Foto pengunjung';
+  kotak.appendChild(img);
   document.body.append(kotak);
 }
 
@@ -112,14 +140,14 @@ function kartuTempat(p) {
   const sk = hitungSkor(p);
   const sorot = p.boostAktif ? '✨ Promosi' : (p.label && p.label[0]) || '';
   return `
-  <div class="kartu" onclick="go('place','${p.id}')">
+  <div class="kartu" onclick="go('place','${escHtml(p.id)}')">
     ${fotoTempat(p)}
-    <button class="simpan" aria-label="Simpan ${p.nama}" onclick="event.stopPropagation();simpan('${p.id}')">${S.saved.has(p.id) ? '❤️' : '🤍'}</button>
+    <button class="simpan" aria-label="Simpan ${escHtml(p.nama)}" onclick="event.stopPropagation();simpan('${escHtml(p.id)}')">${S.saved.has(p.id) ? '❤️' : '🤍'}</button>
     <span class="skor glass">⭐ ${sk.rating} · ${sk.worth}%</span>
     <div class="info">
-      ${sorot ? `<span class="info-kicker">${sorot}</span>` : ''}
-      <b>${p.nama}</b>
-      <small>${p.jenis} · ${teksJarak(p)}</small>
+      ${sorot ? `<span class="info-kicker">${escHtml(sorot)}</span>` : ''}
+      <b>${escHtml(p.nama)}</b>
+      <small>${escHtml(p.jenis)} · ${teksJarak(p)}</small>
       <small>${Rp(p.harga[0])} – ${Rp(p.harga[1])}</small>
     </div>
   </div>`;

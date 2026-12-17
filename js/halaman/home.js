@@ -7,7 +7,7 @@
    ========================================================= */
 
 function home() {
-  const nama = S.nama || 'Alya';
+  const nama = escHtml(S.nama || 'Alya');
   const daftarTempat = semuaTempat();
   const nearMe = [...daftarTempat].sort((a, b) => jarakAngka(a) - jarakAngka(b)).slice(0, 6);
   const populer = [...daftarTempat]
@@ -77,6 +77,9 @@ function home() {
     <button class="chip" onclick="go('split')">🧾 Split Bills</button>
   </div>
 
+  <!-- REKOMENDASI CEPAT: LAGI BINGUNG MAU MAKAN APA? -->
+  ${renderSmartRecommenderHome()}
+
   <!-- 4. NEAR ME -->
   <h2><span>📍 Near Me</span> <a onclick="S.f.nearMe=true;S.f.urut='near';go('explore')">Buka Peta →</a></h2>
   ${deretKartu(nearMe)}
@@ -106,17 +109,18 @@ function home() {
   </div>
 
   <!-- 10. PROMO MEMBERSHIP -->
+  ${(S.promoBanner && S.promoBanner.aktif === false) ? '' : `
   <h2><span>👑 Vybite Membership</span> <a onclick="go('membership')">Bandingkan Paket →</a></h2>
   <div class="hero promo-banner" onclick="go('membership')">
     <div class="row sp wrap" style="gap:14px">
       <div class="grow">
-        <div class="mut-dark" style="font-size:12px;text-transform:none">${tierUser() === 'basic' ? 'Upgrade Mulai Rp50rb/bln' : 'Paket Aktif: ' + namaTier(tierUser())}</div>
-        <b style="display:block;font-size:17.5px;margin-top:4px;line-height:1.3">Buka Unlimited Favorit, Kalender Penuh, Squad Bites & Food Trail</b>
-        <div class="mut-dark" style="margin-top:4px;font-weight:500">Nikmati voucher eksklusif dan akses prioritas event kuliner Semarang.</div>
+        <div class="mut-dark" style="font-size:12px;text-transform:none">${tierUser() === 'basic' ? 'Upgrade Mulai Rp50rb/bln · Tersedia Uji Coba Demo Gratis' : 'Paket Aktif: ' + namaTier(tierUser())}</div>
+        <b style="display:block;font-size:17.5px;margin-top:4px;line-height:1.3">${escHtml((S.promoBanner && S.promoBanner.judul) || 'Buka Unlimited Favorit, Kalender Penuh, Squad Bites & Food Trail')}</b>
+        <div class="mut-dark" style="margin-top:4px;font-weight:500">${escHtml((S.promoBanner && S.promoBanner.sub) || 'Nikmati voucher eksklusif dan akses prioritas event kuliner Semarang.')}</div>
       </div>
       <button class="btn s" style="background:rgba(255,255,255,.92);color:#1F1D18" onclick="event.stopPropagation();go('membership')">Lihat Paket</button>
     </div>
-  </div>
+  </div>`}
 
   <!-- 11. REKOMENDASI MUTUAL -->
   <h2><span>👯 Rekomendasi dari mutual</span></h2>
@@ -127,6 +131,65 @@ function home() {
         <div><b>Rani</b> <span class="mut">merekomendasikan</span> <b>Warung Katsu J2pan</b></div>
         <div class="mut" style="margin-top:2px">“Porsi gede, harga aman!” · ⭐ 4.5</div>
       </div>
+    </div>
+  </div>`;
+}
+
+function renderSmartRecommenderHome() {
+  const sp = S.smartPick || { budget: 35000, mood: 'semua', area: 'Semua' };
+  const areaList = ['Semua', ...new Set(semuaTempat().map(p => p.area).filter(Boolean))];
+  const hasil = rekomendasiMenuPintar(sp);
+
+  return `
+  <div class="card smart-pick-box" style="padding:16px;margin-top:14px">
+    <div class="row sp wrap" style="gap:8px;margin-bottom:10px">
+      <div>
+        <b style="font-size:16.5px">🤔 Lagi bingung mau makan apa?</b>
+        <div class="mut">Pilih budget, selera &amp; area — langsung dapat rekomendasi tempat + menu spesifiknya!</div>
+      </div>
+      <button class="chip" onclick="S.tz=[];go('terserah')">🎲 Mode Acak</button>
+    </div>
+
+    <div class="row wrap" style="gap:6px;margin-bottom:8px">
+      ${[
+        [25000, '💸 ≤ Rp25rb'],
+        [35000, '💸 ≤ Rp35rb'],
+        [50000, '💸 ≤ Rp50rb'],
+        [0, '💸 Bebas Budget'],
+      ].map(([val, lbl]) => `<button class="chip ${sp.budget === val ? 'on' : ''}" onclick="S.smartPick.budget=${val};R()">${lbl}</button>`).join('')}
+      <select class="in" style="width:auto;padding:7px 12px;font-size:12px;min-width:140px" onchange="S.smartPick.area=this.value;R()">
+        ${areaList.map(ar => `<option value="${escHtml(ar)}" ${sp.area === ar ? 'selected' : ''}>${ar === 'Semua' ? '📍 Semua Area' : '📍 ' + escHtml(ar)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="chips wr" style="margin-bottom:10px">
+      ${[
+        ['semua', '✨ Semua Selera'],
+        ['gurih', '🍖 Gurih / Kenyang'],
+        ['pedas', '🌶️ Pedas'],
+        ['ngopi', '☕ Ngopi'],
+        ['manis', '🍰 Manis'],
+        ['nugas', '💻 Nugas'],
+      ].map(([val, lbl]) => `<button class="chip ${sp.mood === val ? 'on' : ''}" onclick="S.smartPick.mood='${val}';R()">${lbl}</button>`).join('')}
+    </div>
+
+    <div class="smart-pick-grid">
+      ${hasil.map(({ p, menuTerpilih, hargaMenu, alasan }) => `
+        <div class="card pcard smart-pick-item" onclick="go('place','${escHtml(p.id)}')">
+          <div class="row" style="gap:10px">
+            <div style="width:58px;height:58px;border-radius:14px;overflow:hidden;flex:none;background:var(--surface-soft)">
+              ${menuTerpilih.foto ? `<img src="${urlFoto(p, menuTerpilih.foto)}" alt="${escHtml(menuTerpilih.nama)}" style="width:100%;height:100%;object-fit:cover" onerror="fotoRusak(this)" data-emoji="${escHtml(menuTerpilih.emoji || p.emoji)}">` : fotoTempat(p, 0)}
+            </div>
+            <div style="min-width:0;flex:1">
+              <div class="row sp" style="gap:6px">
+                <b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</b>
+                <span class="tag y" style="flex:none">⭐ ${hitungSkor(p).rating}</span>
+              </div>
+              <div style="font-size:12.5px;margin-top:2px">Menu: <b>${escHtml(menuTerpilih.nama)}</b> · <b style="color:#d97706">${Rp(hargaMenu)}</b></div>
+              <div class="mut" style="font-size:11px;margin-top:2px">${alasan.slice(0, 2).join(' · ') || escHtml(p.area || 'Semarang')}</div>
+            </div>
+          </div>
+        </div>`).join('')}
     </div>
   </div>`;
 }

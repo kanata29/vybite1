@@ -39,10 +39,10 @@ function formFeedback(d) {
     </div>
 
     <b>3. Apa yang paling kamu suka?</b>
-    <textarea class="in area" placeholder="Contoh: tampilannya cerah, fitur Terserah? seru…" oninput="S.fb.suka=this.value">${d.suka}</textarea>
+    <textarea class="in area" placeholder="Contoh: tampilannya cerah, fitur Terserah? seru…" oninput="S.fb.suka=this.value">${escHtml(d.suka)}</textarea>
 
     <b style="display:block;margin-top:14px">4. Apa yang perlu diperbaiki?</b>
-    <textarea class="in area" placeholder="Contoh: tombol kurang jelas, ingin ada fitur…" oninput="S.fb.saran=this.value">${d.saran}</textarea>
+    <textarea class="in area" placeholder="Contoh: tombol kurang jelas, ingin ada fitur…" oninput="S.fb.saran=this.value">${escHtml(d.saran)}</textarea>
 
     <button class="btn w" style="margin-top:16px" onclick="kirimFeedback()">Kirim feedback 🚀</button>
   </div>`;
