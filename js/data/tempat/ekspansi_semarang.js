@@ -32,14 +32,15 @@ const EKSPANSI_SEMARANG = [
     rasa: ['gurih', 'manis'],
     asal: ['lokal'],
     skor: [94, 86, 88, 86, 82, 91],
-    foto: ['ekspansi/tempat-warung-semarang.jpg'],
+    foto: ['lumpia/depan.jpg', 'lumpia/lumpia-box.jpg'],
+    fotoPengguna: ['lumpia/lumpia-box.jpg'],
     menu: [
-      { nama: 'Lumpia Goreng Original', harga: 22000, estimasi: true, emoji: '🥟', tipe: 'makanan', foto: 'ekspansi/lumpia-semarang.jpg', deskripsi: 'Lumpia isi rebung, telur, dan udang digoreng renyah.' },
-      { nama: 'Lumpia Basah Klasik', harga: 22000, estimasi: true, emoji: '🌯', tipe: 'makanan', foto: 'ekspansi/lumpia-semarang.jpg', deskripsi: 'Kulit lumpia lembut disajikan dengan daun bawang & saus tauco.' },
+      { nama: 'Lumpia Goreng Original', harga: 24000, estimasi: false, emoji: '🥟', tipe: 'makanan', foto: 'lumpia/lumpia-box.jpg', deskripsi: 'Lumpia isi rebung, telur, dan udang digoreng renyah lengkap dengan acar & saus.' },
+      { nama: 'Lumpia Basah Klasik', harga: 24000, estimasi: false, emoji: '🌯', tipe: 'makanan', foto: 'ekspansi/lumpia-semarang.jpg', deskripsi: 'Kulit lumpia lembut disajikan dengan daun bawang & saus tauco.' },
       { nama: 'Es Teh Manis Kampung', harga: 7000, estimasi: true, emoji: '🧊', tipe: 'minuman', foto: 'minuman/es-teh.jpg' },
     ],
     ulasan: [
-      { user: 'Hendra', bintang: 5, teks: 'Rebungnya empuk dan tidak bau, wajib mampir kalau lagi ke Kota Lama!', aspek: [5, 4, 5, 4, 4], pesan: [{ menu: 'Lumpia Goreng Original', bintang: 5 }] },
+      { user: 'Hendra', bintang: 5, teks: 'Rebungnya empuk dan tidak bau, wajib mampir kalau lagi ke Kota Lama!', aspek: [5, 4, 5, 4, 4], pesan: [{ menu: 'Lumpia Goreng Original', bintang: 5 }], foto: ['lumpia/lumpia-box.jpg'] },
     ],
   },
   {
@@ -66,18 +67,22 @@ const EKSPANSI_SEMARANG = [
     deskripsi: 'Resto & bistro bergaya kolonial klasik di jantung Kota Lama, populer untuk dinner romantis dan perayaan spesial.',
     label: ['Heritage Spot', 'Date Night'],
     mood: ['date', 'friends', 'comfort'],
-    kategori: ['berat', 'minuman'],
-    rasa: ['gurih', 'creamy', 'kopi'],
+    kategori: ['berat', 'minuman', 'dessert'],
+    rasa: ['gurih', 'creamy', 'kopi', 'manis'],
     asal: ['western', 'lokal'],
     skor: [90, 80, 86, 91, 95, 89],
-    foto: ['ekspansi/tempat-bistro-kotalama.jpg'],
+    foto: ['spiegel/interior-siang.jpg', 'spiegel/interior-malam.jpg'],
+    fotoPengguna: ['spiegel/menu-pasta.jpg', 'spiegel/review-gelato.jpg', 'spiegel/review-toilet.jpg'],
     menu: [
-      { nama: 'Creamy Truffle Pasta', harga: 88000, estimasi: true, emoji: '🍝', tipe: 'makanan', deskripsi: 'Pasta fettuccine creamy dengan jamur panggang.' },
+      { nama: 'Prawn Aglio Olio & Focaccia', harga: 92000, estimasi: true, emoji: '🍝', tipe: 'makanan', foto: 'spiegel/menu-pasta.jpg', deskripsi: 'Spaghetti aglio olio dengan udang segar, remah roti renyah, dan roti focaccia hangat.' },
+      { nama: 'Creamy Truffle Pasta', harga: 88000, estimasi: true, emoji: '🍝', tipe: 'makanan', foto: 'spiegel/menu-pasta.jpg', deskripsi: 'Pasta fettuccine creamy dengan jamur panggang.' },
       { nama: 'Pan-Seared Chicken Steak', harga: 95000, estimasi: true, emoji: '🥩', tipe: 'makanan' },
+      { nama: 'Artisan Gelato Showcase', harga: 38000, estimasi: true, emoji: '🍨', tipe: 'dessert', foto: 'spiegel/review-gelato.jpg', deskripsi: 'Pilihan rasa Biscoff, pistachio, dark chocolate, dan mango sorbet.' },
       { nama: 'Iced Caramel Macchiato', harga: 42000, estimasi: true, emoji: '☕', tipe: 'minuman', foto: 'minuman/kopi-susu.jpg' },
     ],
     ulasan: [
-      { user: 'Sinta', bintang: 5, teks: 'Interior kolonialnya megah banget, pas buat anniversary dinner!', aspek: [5, 4, 4, 5, 5], pesan: [{ menu: 'Creamy Truffle Pasta', bintang: 5 }] },
+      { user: 'Sinta', bintang: 5, teks: 'Interior kolonialnya megah banget, Prawn Aglio Olio-nya gurih & cocok buat anniversary dinner!', aspek: [5, 4, 4, 5, 5], pesan: [{ menu: 'Prawn Aglio Olio & Focaccia', bintang: 5 }], foto: ['spiegel/menu-pasta.jpg'] },
+      { user: 'Nadira', bintang: 5, teks: 'Pilihan gelatonya banyak (Biscoff & pistachio enak!) dan area toiletnya bersih banget estetik.', aspek: [5, 4, 4, 5, 5], pesan: [{ menu: 'Artisan Gelato Showcase', bintang: 5 }], foto: ['spiegel/review-gelato.jpg', 'spiegel/review-toilet.jpg'] },
     ],
   },
   {
@@ -107,13 +112,14 @@ const EKSPANSI_SEMARANG = [
     rasa: ['kopi', 'manis', 'gurih'],
     asal: ['lokal'],
     skor: [88, 86, 84, 88, 92, 88],
-    foto: ['ekspansi/tempat-bistro-kotalama.jpg', 'kovkoffie/pengunjung-kopi.jpg'],
+    foto: ['tekodeko/interior-1.jpg', 'tekodeko/interior-2.jpg'],
+    fotoPengguna: ['tekodeko/interior-2.jpg'],
     menu: [
       { nama: 'Kopi Susu Rempah Semarang', harga: 28000, estimasi: true, emoji: '☕', tipe: 'minuman', foto: 'minuman/es-kopi-susu-aren.jpg' },
       { nama: 'Pisang Goreng Kayu Manis', harga: 24000, estimasi: true, emoji: '🍌', tipe: 'dessert' },
     ],
     ulasan: [
-      { user: 'Bagas', bintang: 5, teks: 'Lantai duanya nyaman buat kerja sore sambil lihat jalan Kota Lama.', aspek: [5, 5, 4, 5, 5], pesan: [{ menu: 'Kopi Susu Rempah Semarang', bintang: 5 }] },
+      { user: 'Bagas', bintang: 5, teks: 'Ruangannya lega dan nyaman buat kerja sore sambil ngopi di Kota Lama.', aspek: [5, 5, 4, 5, 5], pesan: [{ menu: 'Kopi Susu Rempah Semarang', bintang: 5 }], foto: ['tekodeko/interior-2.jpg'] },
     ],
   },
   {
@@ -173,7 +179,7 @@ const EKSPANSI_SEMARANG = [
     rasa: ['gurih', 'pedas'],
     asal: ['lokal'],
     skor: [95, 95, 90, 88, 82, 94],
-    foto: ['ekspansi/tempat-warung-semarang.jpg'],
+    foto: ['nasiayam/depan-bu-wido.jpg'],
     menu: [
       { nama: 'Nasi Ayam Komplit + Sate', harga: 22000, estimasi: true, emoji: '🍛', tipe: 'makanan', foto: 'ekspansi/nasi-ayam-semarang.jpg', deskripsi: 'Nasi gurih, sayur labu siam, krecek, telur pindang, dan sate ati/telur.' },
       { nama: 'Teh Hangat Melati', harga: 5000, estimasi: true, emoji: '🍵', tipe: 'minuman', foto: 'minuman/teh-panas.jpg' },

@@ -325,7 +325,7 @@ const EVENT_AWAL = [
     deskripsi: 'Malam Natal hangat di gedung kolonial Kota Lama dengan menu spesial roasted chicken steak, creamy truffle pasta, dan alunan live jazz carols.',
     syarat: 'Reservasi meja wajib H-2. Tiket sudah termasuk main course pilihan, mocktail Natal, dan dessert hangat.',
     label: 'Christmas Dinner',
-    foto: 'ekspansi/tempat-bistro-kotalama.jpg',
+    foto: 'spiegel/interior-malam.jpg',
     eksklusifPremium: true,
     earlyAccess: true,
     reservasiTersedia: true,

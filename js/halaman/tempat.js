@@ -247,6 +247,7 @@ function kartuUlasan(u, balasanMerchant) {
     </div>
     ${u.teks ? `<div style="margin-top:6px">${escHtml(u.teks)}</div>` : ''}
     ${(u.pesan || []).length ? `<div style="margin-top:6px">${u.pesan.map(x => `<span class="tag">🍽️ ${escHtml(x.menu)} · ${'⭐'.repeat(x.bintang)}</span>`).join('')}</div>` : ''}
+    ${(u.foto || []).length ? `<div class="row wrap" style="gap:6px;margin-top:8px">${u.foto.map(f => `<img src="${FOTO}${f}" alt="Foto ulasan" loading="lazy" onclick="bukaFoto(this.src)" style="width:74px;height:74px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid var(--line)" onerror="this.remove()">`).join('')}</div>` : ''}
     ${balasanMerchant ? `<div class="glass" style="padding:8px 12px;margin-top:8px;font-size:12.5px"><b>🏪 Balasan Merchant:</b> ${escHtml(balasanMerchant)}</div>` : ''}
   </div>`;
 }
